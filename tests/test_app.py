@@ -16,3 +16,5 @@ def test_app_runs_on_samples_and_pasted_text():
     at.sidebar.text_area[0].input("यह एक वाक्य है। डॉ. राम ने कहा. वह गया!").run()
     assert not at.exception
     assert at.metric[3].value == "3"
+    labels = [b.label for b in at.get("download_button")]
+    assert any(l.startswith("Download all") for l in labels)

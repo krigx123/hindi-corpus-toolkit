@@ -4,8 +4,6 @@ Run:  hindi-corpus app      (or)      streamlit run app/streamlit_app.py
 """
 from __future__ import annotations
 
-import io
-import json
 import math
 import os
 
@@ -14,6 +12,7 @@ import pandas as pd
 import streamlit as st
 
 from hindi_corpus import analyze_text
+from hindi_corpus.export import export_files, zip_bytes
 from hindi_corpus.normalize import clean_paragraph
 from hindi_corpus.tokenize import words
 
@@ -253,13 +252,20 @@ with tabs[6]:
 
 # ---------------------------------------------------------------- downloads
 with tabs[7]:
-    st.download_button("sentences.txt (one per line)", "\n".join(r.sentences) + "\n", "sentences.txt")
-    st.download_button("sentences_tokenized.txt", "\n".join(" ".join(words(s)) for s in r.sentences) + "\n",
-                       "sentences_tokenized.txt")
-    buf = io.StringIO()
-    freq.to_csv(buf, sep="\t", index=False)
-    st.download_button("frequency.tsv (clean)", buf.getvalue(), "frequency.tsv")
-    st.download_button("report.json", json.dumps({"summary": r.summary(), "raw": r.raw.as_dict(), "clean": r.clean.as_dict(),
-                                                  "cleaning": r.cleaning.__dict__, "sentence_lengths": r.sentence_lengths,
-                                                  "word_length_means": r.word_length_means}, ensure_ascii=False, indent=2),
-                       "report.json")
+    files = export_files(r, text)
+    st.subheader("Download everything")
+    st.download_button(f"Download all ({len(files)} files, .zip)", zip_bytes(files),
+                       "hindi_analysis.zip", mime="application/zip", type="primary", icon=":material/download:")
+    st.caption("One ZIP with the sentences, word tokens, frequency lists (clean and raw), coverage table, "
+               "noise categories, sentence lengths, spelling variants, the original and cleaned input, "
+               "and the full report as JSON.")
+    st.subheader("Individual files")
+    labels = {"sentences.txt": "Sentences, one per line", "sentences_tokenized.txt": "Word tokens per sentence",
+              "frequency.tsv": "Frequency list (clean)", "frequency_raw.tsv": "Frequency list (raw)",
+              "coverage.tsv": "Coverage table", "noise_categories.tsv": "What cleaning removed",
+              "sentence_lengths.tsv": "Sentence lengths", "spelling_variants.tsv": "Spelling variants",
+              "report.json": "Full report (JSON)", "input_cleaned.txt": "Cleaned input text"}
+    cols = st.columns(2)
+    for i, (name, label) in enumerate(labels.items()):
+        cols[i % 2].download_button(f"{label} — {name}", files[name], name, key=f"dl-{name}",
+                                    width="stretch")

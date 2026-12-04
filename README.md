@@ -20,7 +20,8 @@ hindi-corpus app                 # opens http://localhost:8501
 
 In the app, pick a sample, paste text or upload a `.txt` file (one paragraph per line). Tabs show
 coverage, the frequency list and Zipf plot, what cleaning removed (raw vs clean), the segmented
-sentences, length distributions, spelling variants and vocabulary growth; everything can be downloaded.
+sentences, length distributions, spelling variants and vocabulary growth. The Downloads tab has a
+**Download all** button that saves every output (12 files) as one ZIP, plus each file separately.
 
 ## Command line
 
