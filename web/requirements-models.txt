@@ -1,0 +1,6 @@
+# Extra packages for `python web/dev.py --setup-models` (builds the Phase 2 splits and exports the models).
+# On Windows and Linux without CUDA, pip's default torch wheel for Windows is CPU-only; on Linux use
+#   --index-url https://download.pytorch.org/whl/cpu  to avoid the large CUDA build.
+pandas>=1.5
+openpyxl>=3.0
+torch>=2.2

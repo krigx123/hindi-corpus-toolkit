@@ -125,6 +125,12 @@ pytest
 punctuation alone identify the publisher with 94.3% accuracy, and a Hindi fake-news benchmark turns out to be
 solvable by style and genre cues. See [phase2/README.md](phase2/README.md).
 
+## Web app
+
+[`web/`](web/) holds a research front end for both phases: a FastAPI wrapper around this library and
+`phase2/scripts/ortho.py`, and a React app with five screens (Overview, Analyze, Orthography lens, Shortcut
+audit, Methods and data). Start it with `python web/dev.py`; see [web/README.md](web/README.md).
+
 ## Licence
 
 Code: MIT. Sample data: see [data/README.md](data/README.md).

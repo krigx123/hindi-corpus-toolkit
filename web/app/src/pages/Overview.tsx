@@ -4,7 +4,7 @@ import { ErrorNote, Icon, PageHead, Skeleton } from "../components/ui";
 import type { Json } from "../lib/api";
 import { compact, dec, int, pct, signed } from "../lib/format";
 import { useResults } from "../lib/useResults";
-import { MODEL_NAMES } from "./Audit";
+import { MODEL_NAMES } from "../lib/models";
 
 /* The project's story as one railway route: three Phase 1 stations (grey), an interchange,
    three Phase 2 stations (blue). Every figure is read from /api/results. */

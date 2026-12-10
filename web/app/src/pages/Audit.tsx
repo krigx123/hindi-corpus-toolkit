@@ -5,14 +5,10 @@ import { ErrorNote, Figure, PageHead, Segmented, Skeleton } from "../components/
 import { postJSON, type DetectResult, type Json, type Score } from "../lib/api";
 import { int, pct, prob, shortenWords } from "../lib/format";
 import { useDebounced } from "../lib/useDebounced";
+import { MODEL_NAMES } from "../lib/models";
 import { useResults } from "../lib/useResults";
 
-export const MODEL_NAMES: Record<string, string> = {
-  tfidf_word_lr: "Word TF-IDF + logistic regression",
-  tfidf_char_lr: "Character TF-IDF + logistic regression",
-  fasttext_avg_lr: "Averaged FastText + logistic regression",
-  cnn_fasttext: "CNN on FastText vectors",
-};
+
 const PUB: Record<string, string> = { aajtak: "AajTak", asianet: "Asianet News", boom: "BOOM", oneindia: "OneIndia", bbc: "BBC Hindi", bhaskar: "Dainik Bhaskar" };
 type Metric = "accuracy" | "macro_f1";
 const pp = (v: number) => `${(v * 100).toFixed(1)} pts`;
