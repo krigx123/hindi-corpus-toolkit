@@ -155,7 +155,9 @@ def wait_for(url: str, proc: subprocess.Popen, timeout: float = 90) -> bool:
 
 
 def start(cmd: list[str], cwd: str, env: dict) -> subprocess.Popen:
-    kw = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if IS_WIN else {"start_new_session": True}
+    # Windows: own process group, stopped with taskkill /T. POSIX: same process group as this script, so a
+    # signal to the group (Ctrl+C, test runners) reaches the servers too.
+    kw = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if IS_WIN else {}
     return subprocess.Popen(cmd, cwd=cwd, env=env, **kw)
 
 
@@ -166,7 +168,7 @@ def stop(procs: list[subprocess.Popen]) -> None:
                 if IS_WIN:
                     subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
                 else:
-                    os.killpg(p.pid, signal.SIGTERM)
+                    p.terminate()
             except Exception:
                 p.terminate()
     for p in procs:
@@ -210,7 +212,14 @@ def serve(args) -> None:
         stop(procs)
 
 
+def _terminate(*_):
+    raise KeyboardInterrupt   # SIGTERM (test runners, IDEs) stops the servers like Ctrl+C does
+
+
 def main() -> None:
+    signal.signal(signal.SIGTERM, _terminate)
+    if hasattr(signal, "SIGBREAK"):
+        signal.signal(signal.SIGBREAK, _terminate)   # Windows: Ctrl+Break / console close
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--serve", action="store_true", help="build the app and serve it from the API on one port (offline)")
     ap.add_argument("--setup-models", action="store_true", help="build the Phase 2 splits if needed and export the models")

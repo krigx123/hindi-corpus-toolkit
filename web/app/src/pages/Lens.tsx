@@ -27,6 +27,7 @@ function firstNWords(t: string, n: number) {
 
 export default function Lens() {
   const [text, setText] = useState("");
+  const touched = useRef(false);   // the reader typed or chose something before the samples arrived
   const [articles, setArticles] = useState<Article[]>([]);
   const [articleId, setArticleId] = useState<string>("");
   const [res, setRes] = useState<LensResult | null>(null);
@@ -43,7 +44,8 @@ export default function Lens() {
   useEffect(() => {
     getJSON<Article[]>("/api/samples-articles").then((a) => {
       setArticles(a);
-      if (a.length) { setText(a[0].text); setArticleId(String(a[0].id)); }
+      // preload the first article only if the reader has not started typing meanwhile
+      if (a.length && !touched.current) { setText(a[0].text); setArticleId(String(a[0].id)); }
     }).catch(setError);
   }, []);
 
@@ -114,14 +116,14 @@ export default function Lens() {
                 </select>
               </div>
               <div className="row" style={{ alignSelf: "end" }}>
-                <button className="btn" type="button" onClick={() => { setText(TEST_WORDS); setArticleId(""); setHist([]); }}>Test words</button>
+                <button className="btn" type="button" onClick={() => { touched.current = true; setText(TEST_WORDS); setArticleId(""); setHist([]); }}>Test words</button>
                 <button className="btn" type="button" onClick={() => { setText(""); setArticleId(""); setHist([]); lastText.current = ""; }}>Clear</button>
               </div>
             </div>
             <div className="field">
               <label htmlFor="lens-text">Hindi news text <span className="muted">(paste or type; the view updates as you type)</span></label>
               <textarea id="lens-text" lang="hi" rows={3} style={{ minHeight: "6.5rem" }} value={text} spellCheck={false}
-                onChange={(e) => { setText(e.target.value); setArticleId(""); }} placeholder="यहाँ हिन्दी समाचार का पाठ चिपकाएँ…" />
+                onChange={(e) => { touched.current = true; setText(e.target.value); setArticleId(""); }} placeholder="यहाँ हिन्दी समाचार का पाठ चिपकाएँ…" />
             </div>
             <p className="small muted" style={{ marginTop: "var(--s2)" }} aria-live="polite">
               {res ? <>{int(res.n_words)} words · {int(res.n_chars)} characters{loading ? " · updating…" : ""}</> : text.trim() ? "Reading…" : "Waiting for text."}
