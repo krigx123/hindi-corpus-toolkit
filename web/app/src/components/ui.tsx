@@ -13,14 +13,14 @@ export function PageHead({ hi, title, lede, children }: { hi: string; title: str
   );
 }
 
-export function Figure({ title, caption, controls, table, tableLabel = "Show the numbers as a table", note, children, id }: {
-  title: ReactNode; caption?: ReactNode; controls?: ReactNode; table?: ReactNode; tableLabel?: string; note?: ReactNode; children: ReactNode; id?: string;
+export function Figure({ title, caption, controls, table, tableLabel = "Show the numbers as a table", note, children, id, level = 3 }: {
+  level?: 2 | 3; title: ReactNode; caption?: ReactNode; controls?: ReactNode; table?: ReactNode; tableLabel?: string; note?: ReactNode; children: ReactNode; id?: string;
 }) {
   return (
     <figure className="figure" id={id}>
       <div className="figure-head">
         <div>
-          <h3>{title}</h3>
+          {level === 2 ? <h2 className="figure-title">{title}</h2> : <h3 className="figure-title">{title}</h3>}
           {caption && <p className="caption">{caption}</p>}
         </div>
         {controls && <div className="row">{controls}</div>}

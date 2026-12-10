@@ -54,7 +54,7 @@
   --t-3xl: 2.25rem;
 
   --s1: 0.25rem; --s2: 0.5rem; --s3: 0.75rem; --s4: 1rem; --s5: 1.5rem; --s6: 2rem; --s7: 3rem; --s8: 4.5rem;
-  --measure: 70ch;
+  --measure: 64ch;
   --page: 1240px;
   color-scheme: light;
 }
@@ -216,7 +216,7 @@ textarea:focus-visible, input:focus-visible, select:focus-visible { outline: 3px
 .seg { display: inline-flex; border: 1px solid var(--rule-strong); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
 .seg label { position: relative; display: block; }
 .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.seg span { display: block; padding: var(--s1) var(--s3); min-height: 34px; line-height: 1.6; font-size: var(--t-sm); cursor: pointer; white-space: nowrap; }
+.seg span { display: block; padding: 6px var(--s3); min-height: 36px; line-height: 1.5; font-size: var(--t-sm); cursor: pointer; white-space: nowrap; }
 .seg label + label span { border-left: 1px solid var(--rule-strong); }
 .seg input:checked + span { background: var(--navy); color: var(--on-navy); font-weight: 600; }
 @media (prefers-color-scheme: dark) { .seg input:checked + span { background: var(--finding); color: #0d1220; } }
@@ -256,7 +256,7 @@ table.timetable button.sort:focus-visible { outline: 3px solid var(--focus); out
 /* ---------------------------------------------------------------- figures and charts */
 .figure { margin: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--s4) var(--s5) var(--s4); }
 .figure-head { display: flex; flex-wrap: wrap; gap: var(--s3); justify-content: space-between; align-items: start; margin-bottom: var(--s3); }
-.figure h3 { font-size: var(--t-lg); }
+.figure .figure-title { font-size: var(--t-lg); }
 .figure .caption { color: var(--ink-2); font-size: var(--t-sm); margin-top: var(--s1); max-width: var(--measure); }
 .figure details { margin-top: var(--s3); }
 .figure details > summary { cursor: pointer; font-size: var(--t-sm); color: var(--ink-2); font-weight: 560; padding: var(--s1) 0; width: fit-content; }
@@ -326,7 +326,7 @@ table.timetable button.sort:focus-visible { outline: 3px solid var(--focus); out
 .mk-pipe { background-color: var(--c-stop-bg); padding: 0.05em 0.18em; color: var(--c-stop); font-weight: 700;
   background-image: repeating-linear-gradient(90deg, var(--c-stop) 0 4px, transparent 4px 7px); background-size: 100% 2px; }
 .mk-invisible, .mk-nbsp { background-color: var(--c-invisible-bg); box-shadow: inset 0 -2px 0 var(--c-invisible); }
-.tag-hidden { display: inline-block; font-size: 0.55em; line-height: 1.2; vertical-align: 0.6em; margin: 0 0.1em; padding: 0 0.3em;
+.tag-hidden { display: inline-block; font-size: max(11px, 0.55em); line-height: 1.2; vertical-align: 0.6em; margin: 0 0.1em; padding: 0 0.3em;
   border: 1px solid var(--c-invisible); color: var(--c-invisible); border-radius: 2px; font-weight: 650; font-family: var(--font); }
 
 .diff-del { text-decoration: line-through; text-decoration-color: var(--c-stop); text-decoration-thickness: 2px; color: var(--ink-3);
@@ -526,3 +526,5 @@ pre.cmd code { background: none; padding: 0; }
   .read-layout { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
   .toc { position: static; }
 }
+
+p, li, dd, figcaption { text-wrap: pretty; }

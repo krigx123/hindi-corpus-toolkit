@@ -58,7 +58,7 @@ function Probes({ a }: { a: Json }) {
   const scopeText = scope === "all" ? `whole test set (${int(a.sizes.test)} articles)` : `only publishers with both labels (${a.mixed_publishers.map((p: string) => PUB[p] ?? p).join(", ")})`;
   return (
     <section className="section" aria-labelledby="probes-h">
-      <Figure id="probes" title={<span id="probes-h">1. Content-blind probes against full detectors</span>}
+      <Figure level={2} id="probes" title={<span id="probes-h">1. Content-blind probes against full detectors</span>}
         caption={<>On the {scopeText}, a model that sees only spelling and punctuation reaches {pct(orth[metric])} {metric === "accuracy" ? "accuracy" : "macro-F1"}; the best full detector reaches {pct(fullBest)}.</>}
         controls={<>
           <Segmented label="Metric" value={metric} onChange={setMetric} options={[{ value: "accuracy", label: "Accuracy" }, { value: "macro_f1", label: "Macro-F1" }]} />
@@ -97,7 +97,7 @@ function Levels({ a }: { a: Json }) {
   const lows = models.map((m) => a.levels.L2_degenred[m][scope].macro_f1);
   return (
     <section className="section" aria-labelledby="levels-h">
-      <Figure title={<span id="levels-h">2. Take away the style, then the genre words</span>}
+      <Figure level={2} title={<span id="levels-h">2. Take away the style, then the genre words</span>}
         caption={<>De-styled: spelling normalised, publisher names and links removed. De-genred: also the fact-check vocabulary (फ़ैक्ट चेक, दावा, वायरल, फ़र्ज़ी…). Macro-F1 falls by only {pp(Math.min(...drops))} to {pp(Math.max(...drops))}, and every detector still scores at least {pct(Math.min(...lows))}: what remains is the shape of a fact-check article, not a judgement of truth.</>}
         controls={<Segmented label="Test set" value={scope} onChange={setScope} options={[{ value: "all", label: "Whole" }, { value: "within", label: "Mixed publishers" }]} />}
         note={<span>Bars show the drop in macro-F1 from the raw text, in percentage points, starting at zero; a “+” is a small gain (no bar).</span>}
@@ -127,7 +127,7 @@ function LeaveOut({ a }: { a: Json }) {
   ]);
   return (
     <section className="section" aria-labelledby="lpo-h">
-      <Figure title={<span id="lpo-h">3. Leave one publisher out</span>}
+      <Figure level={2} title={<span id="lpo-h">3. Leave one publisher out</span>}
         caption={<>Train without one publisher, then test on all of its articles. Accuracy stays high even for a publisher the detector has never seen, because fact-check articles look alike across newsrooms. BOOM publishes only fact-checks, so for BOOM accuracy equals the share it calls “fake”.</>}
         controls={
           <div className="field">
@@ -164,7 +164,7 @@ function BbcAlarms({ g }: { g: Json }) {
   const rows: HBarRow[] = cats.map(([c, v]) => ({ key: c, label: c, sub: `${pct(g.bbc_genre_word_share_by_category[c], 0)} mention viral posts or claims`, value: v, finding: c === "Social" }));
   return (
     <section className="section" aria-labelledby="bbc-h">
-      <Figure title={<span id="bbc-h">4. Real BBC Hindi news flagged as fake, by section</span>}
+      <Figure level={2} title={<span id="bbc-h">4. Real BBC Hindi news flagged as fake, by section</span>}
         caption={<>The detectors were applied to {int(g.bbc_articles)} BBC Hindi and {int(g.bhaskar_articles)} Dainik Bhaskar articles they never saw; all are real news. They flag {pct(Math.min(...social), 0)} to {pct(Math.max(...social), 0)} of BBC's <strong>Social</strong> section (stories about social-media posts) as fake, against {pct(f.bhaskar_all)} of Bhaskar.</>}
         controls={
           <div className="field">
