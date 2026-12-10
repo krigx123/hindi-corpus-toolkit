@@ -461,3 +461,41 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-siz
 .file-list { columns: 2; margin-top: var(--s3); padding-left: 1.2em; }
 .file-list li { overflow-wrap: anywhere; }
 @media (max-width: 600px) { .file-list { columns: 1; } }
+
+/* ---------------------------------------------------------------- overview route, v2 */
+.actions { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s5); }
+.route-section { margin-top: var(--s6); }
+.route { display: grid; gap: var(--s6); }
+.route-block { position: relative; }
+.route-label { font-size: var(--t-xs); font-weight: 650; color: var(--ink-3); margin-bottom: var(--s3); }
+.route-block.p2 .route-label { color: var(--finding); }
+ol.route-row { list-style: none; margin: 0; padding-left: 0; }
+.route-line { left: 0; right: 0; background: var(--context-strong); }
+.route-line.p2 { background: var(--finding); }
+.route-line.has-turn { right: 12px; }
+.route-turn { right: 12px; top: 12px; height: calc(100% + var(--s6) + 2.4rem); background: linear-gradient(var(--context-strong), var(--finding)); }
+.station { min-width: 0; padding-right: var(--s3); }
+.station .figure-num { overflow-wrap: anywhere; }
+.station .go { color: var(--link, var(--finding)); }
+.evidence { margin-top: var(--s7); }
+.evidence h2 { font-size: var(--t-lg); }
+.evidence > p { margin: var(--s2) 0 var(--s4); font-size: var(--t-sm); max-width: 70ch; }
+.strong { font-weight: 650; }
+@media (max-width: 900px) {
+  .route { gap: 0; }
+  .route-block.p1 { padding-bottom: var(--s6); }
+  .route-line.has-turn { right: auto; bottom: calc(-1 * var(--s6) - 2.4rem); }
+  .route-block.p2 .route-line { top: -2.4rem; }
+  .route-label { padding-left: 52px; }
+}
+.ev-file { display: none; }
+@media (max-width: 700px) {
+  .ev-file-col { display: none; }
+  .ev-file { display: block; margin-top: var(--s1); font-weight: 400; font-size: var(--t-xs); }
+}
+h1[tabindex="-1"]:focus { outline: none; }
+.route-block.p2 .route-line { right: 12px; }
+@media (max-width: 900px) {
+  ol.route-row { padding-left: 52px; }
+  .route-block.p2 .route-line { right: auto; }
+}

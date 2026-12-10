@@ -1,4 +1,138 @@
-import { PageHead } from "../components/ui";
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { ErrorNote, Icon, PageHead, Skeleton } from "../components/ui";
+import type { Json } from "../lib/api";
+import { compact, dec, int, pct, signed } from "../lib/format";
+import { useResults } from "../lib/useResults";
+import { MODEL_NAMES } from "./Audit";
+
+/* The project's story as one railway route: three Phase 1 stations (grey), an interchange,
+   three Phase 2 stations (blue). Every figure is read from /api/results. */
+
+type Station = {
+  id: string; phase: 1 | 2; interchange?: boolean;
+  title: string; hi: string; figure: ReactNode; unit?: string; text: ReactNode; to: string; go: string;
+};
+
 export default function Overview() {
-  return <div className="page"><PageHead hi="" title="Overview" /></div>;
+  const { data, error, loading } = useResults();
+  return (
+    <div className="page">
+      <PageHead hi="ख़बर नहीं, न्यूज़रूम पढ़ना" title="Reading the newsroom, not the news"
+        lede={<>A Hindi corpus toolkit (Phase 1) and what it revealed (Phase 2): the way a newsroom spells and punctuates Hindi
+          identifies the publisher, and a Hindi fake-news benchmark can be solved without reading the news at all.</>}>
+        <div className="actions">
+          <Link className="btn primary" to="/lens">Try the Orthography lens <Icon name="arrow" /></Link>
+          <Link className="btn" to="/analyze">Analyze your own Hindi text</Link>
+        </div>
+      </PageHead>
+      {loading && <Skeleton h="24rem" />}
+      {error != null && <ErrorNote error={error} title="Could not load the results" />}
+      {data && <Story d={data} />}
+    </div>
+  );
+}
+
+function Story({ d }: { d: Json }) {
+  const c = d.phase1.clean, raw = d.phase1.raw, seg = d.phase1.segmenter_eval;
+  const p1 = d.phase2.part1_fingerprint, a = d.phase2.part2_shortcut_audit, b = d.phase2.part2b_cross_publisher, g = d.phase2.part2c_genre_probe;
+  const sources = Object.keys(c.per_source ?? {}).length;
+  const cov90 = (c.coverage as Json[]).find((r) => r.coverage_pct === 90);
+  const fullModels = Object.keys(MODEL_NAMES);
+  const fullAcc = fullModels.map((m) => a.levels.L0_raw[m].all.accuracy as number);
+  const social = fullModels.filter((m) => g.flagged_fake_share[m]).map((m) => g.flagged_fake_share[m].bbc_by_category.Social as number);
+  const tfidf = ["tfidf_word_lr", "tfidf_char_lr"].map((m) => b.L1_destyled[m].bhaskar.macro_f1 - b.L0_raw[m].bhaskar.macro_f1);
+  const oov0 = b.bhaskar_oov_rate.L0_raw, oov1 = b.bhaskar_oov_rate.L1_destyled;
+  const pts = (v: number) => (v * 100).toFixed(1);
+
+  const p1Stations: Station[] = [
+    { id: "corpus", phase: 1, title: "Corpus", hi: "कॉर्पस", figure: compact(c.tokens), unit: "words",
+      text: <>{int(c.types)} word types and {int(d.phase1.sentences_total)} sentences from {sources} public sources, after cleaning {compact(raw.tokens)} raw words.</>,
+      to: "/methods", go: "Sources and licences" },
+    { id: "clean", phase: 1, title: "Cleaning and sentence splitting", hi: "सफ़ाई और वाक्य-विभाजन", figure: dec(seg.segmenter.f1, 4), unit: "F1",
+      text: <>Against the treebank’s gold sentences; splitting on every danda and full stop scores {dec(seg.naive_baseline.f1, 4)}.</>,
+      to: "/analyze", go: "Clean your own text" },
+    { id: "stats", phase: 1, title: "Statistics", hi: "आँकड़े", figure: int(cov90?.types_needed), unit: "word types",
+      text: <>cover 90% of all running words ({pct(cov90?.pct_of_vocabulary / 100, 1)} of the vocabulary). Zipf slope {signed(c.zipf_slope, 2)}, Heaps’ β {dec(c.heaps_beta)}.</>,
+      to: "/analyze", go: "Coverage, Zipf and Heaps" },
+  ];
+  const p2Stations: Station[] = [
+    { id: "fingerprint", phase: 2, interchange: true, title: "Orthographic fingerprint", hi: "वर्तनी की छाप", figure: pct(p1.ortho_gbm.test.accuracy), unit: "publisher accuracy",
+      text: <>Six publishers from {d.n_features} spelling and punctuation features alone (chance {pct(p1.majority_baseline.accuracy)}; reading the words {pct(p1.content_tfidf_words.test.accuracy)}). Normalising the spelling drops it to {pct(p1.ortho_gbm_after_normalisation.test.accuracy)}.</>,
+      to: "/lens", go: "See it on any text" },
+    { id: "audit", phase: 2, title: "Shortcut audit", hi: "शॉर्टकट जाँच", figure: pct(a.probe_orthography_only.all.accuracy), unit: "fake-news accuracy",
+      text: <>without reading a word, against {pct(Math.min(...fullAcc))}–{pct(Math.max(...fullAcc))} for full detectors. Real BBC Social stories are flagged fake {pct(Math.min(...social), 0)}–{pct(Math.max(...social), 0)} of the time.</>,
+      to: "/audit", go: "Inspect the evidence" },
+    { id: "transfer", phase: 2, title: "Transfer", hi: "दूसरे अख़बार पर", figure: `+${pts(Math.min(...tfidf))} to +${pts(Math.max(...tfidf))}`, unit: "macro-F1 pts",
+      text: <>for TF-IDF topic models trained on BBC and tested on Dainik Bhaskar, after normalisation; unknown words fall from {pct(oov0, 2)} to {pct(oov1, 2)}.</>,
+      to: "/methods", go: "How it was tested" },
+  ];
+
+  return (
+    <>
+      <section aria-labelledby="route-h" className="route-section">
+        <h2 id="route-h" className="visually-hidden">The project as a route</h2>
+        <div className="route">
+          <Row label="Phase 1: the toolkit" stations={p1Stations} turn />
+          <Row label="Phase 2: the finding" stations={p2Stations} />
+        </div>
+      </section>
+      <Evidence d={d} />
+    </>
+  );
+}
+
+function Row({ label, stations, turn }: { label: string; stations: Station[]; turn?: boolean }) {
+  const p2 = stations[0].phase === 2;
+  return (
+    <div className={`route-block ${p2 ? "p2" : "p1"}`}>
+      <p className="route-label">{label}</p>
+      <ol className="route-row">
+        <span className={`route-line ${p2 ? "p2" : ""} ${turn ? "has-turn" : ""}`} aria-hidden="true" />
+        {turn && <span className="route-turn" aria-hidden="true" />}
+        {stations.map((s) => (
+          <li key={s.id} className={`station ${p2 ? "p2" : ""} ${s.interchange ? "interchange" : ""}`}>
+            <span className="stop" aria-hidden="true" />
+            <h3>{s.title}</h3>
+            <p className="st-hi" lang="hi">{s.hi}</p>
+            <p className="figure-num">{s.figure}{s.unit && <small>{s.unit}</small>}</p>
+            <p>{s.text}</p>
+            <Link className="go" to={s.to}>{s.go} <Icon name="arrow" size={14} /></Link>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+/** Claim → number → where the number lives. Lets an examiner check every headline. */
+function Evidence({ d }: { d: Json }) {
+  const p1 = d.phase2.part1_fingerprint, a = d.phase2.part2_shortcut_audit, g = d.phase2.part2c_genre_probe;
+  const rows: [string, string, string, string][] = [
+    ["Corpus after cleaning", `${int(d.phase1.clean.tokens)} words`, "phase1 analysis / summary", "/methods"],
+    ["Sentence splitter vs treebank gold", `F1 ${dec(d.phase1.segmenter_eval.segmenter.f1, 4)}`, "phase1 analysis / segmenter_eval", "/analyze"],
+    ["Publisher from orthography alone (GBM, test)", pct(p1.ortho_gbm.test.accuracy), "part1_fingerprint.json", "/lens"],
+    ["Publisher from words (TF-IDF, test)", pct(p1.content_tfidf_words.test.accuracy), "part1_fingerprint.json", "/lens"],
+    ["Orthography model after normalisation", pct(p1.ortho_gbm_after_normalisation.test.accuracy), "part1_fingerprint.json", "/lens"],
+    ["Fake news from orthography only", pct(a.probe_orthography_only.all.accuracy), "part2_shortcut_audit.json", "/audit"],
+    ["Fake news from publisher name only", pct(a.probe_publisher_prior.all.accuracy), "part2_shortcut_audit.json", "/audit"],
+    ["Real BBC Social stories flagged fake (word TF-IDF)", pct(g.flagged_fake_share.tfidf_word_lr.bbc_by_category.Social), "part2c_genre_probe.json", "/audit"],
+  ];
+  return (
+    <section className="evidence" aria-labelledby="ev-h">
+      <h2 id="ev-h">Where each number comes from</h2>
+      <p className="muted">Every figure on these screens is read from the project’s results files at load time, or computed live by the models.</p>
+      <div className="table-wrap">
+        <table className="timetable">
+          <thead><tr><th>Claim</th><th className="n">Value</th><th className="ev-file-col">Results file</th><th><span className="visually-hidden">Screen</span></th></tr></thead>
+          <tbody>
+            {rows.map(([claim, v, file, to]) => (
+              <tr key={claim}><th scope="row">{claim}<span className="ev-file"><code>{file}</code></span></th><td className="n strong">{v}</td><td className="ev-file-col"><code>{file}</code></td>
+                <td><Link to={to} aria-label={`Open the evidence for: ${claim}`}>Open</Link></td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
 }

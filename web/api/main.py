@@ -319,7 +319,8 @@ def detect(body: LensIn):
 @app.get("/api/results")
 def results():
     return JSONResponse(clean_json({"phase2": STATE["results"], "phase1": STATE["phase1"],
-                                    "models": _model_status(), "repo_url": paths.REPO_URL}))
+                                    "models": _model_status(), "repo_url": paths.REPO_URL,
+                                    "n_features": len(FEATURES), "feature_groups": {g: len(v) for g, v in FEATURE_GROUPS.items()}}))
 
 
 @app.get("/api/results/{name}")
