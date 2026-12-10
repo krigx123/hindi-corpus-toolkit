@@ -1,0 +1,468 @@
+{
+ "sizes": {
+  "train": 6041,
+  "val": 1295,
+  "test": 1295
+ },
+ "publisher_label_table": {
+  "aajtak": {
+   "fake": 1367,
+   "real": 647
+  },
+  "amarujala": {
+   "fake": 35,
+   "real": 0
+  },
+  "asianet": {
+   "fake": 737,
+   "real": 3298
+  },
+  "bhaskar": {
+   "fake": 0,
+   "real": 40
+  },
+  "boom": {
+   "fake": 1213,
+   "real": 0
+  },
+  "oneindia": {
+   "fake": 78,
+   "real": 1195
+  },
+  "vishvasnews": {
+   "fake": 15,
+   "real": 0
+  },
+  "zeenews": {
+   "fake": 6,
+   "real": 0
+  }
+ },
+ "mixed_publishers": [
+  "asianet",
+  "aajtak",
+  "oneindia"
+ ],
+ "median_words": {
+  "fake": 162.0,
+  "real": 269.0
+ },
+ "probe_majority": {
+  "accuracy": 0.6,
+  "macro_f1": 0.375,
+  "f1_fake": 0.0
+ },
+ "probe_publisher_prior": {
+  "all": {
+   "accuracy": 0.8301,
+   "macro_f1": 0.8215,
+   "f1_fake": 0.7822
+  },
+  "within": {
+   "accuracy": 0.7998,
+   "macro_f1": 0.7552,
+   "f1_fake": 0.6508
+  }
+ },
+ "probe_length_only": {
+  "all": {
+   "accuracy": 0.6008,
+   "macro_f1": 0.3842,
+   "f1_fake": 0.019
+  }
+ },
+ "probe_orthography_only": {
+  "all": {
+   "accuracy": 0.9205,
+   "macro_f1": 0.9163,
+   "f1_fake": 0.8977
+  },
+  "within": {
+   "accuracy": 0.9117,
+   "macro_f1": 0.8924,
+   "f1_fake": 0.8468
+  }
+ },
+ "probe_orthography_only_after_L1": {
+  "all": {
+   "accuracy": 0.851,
+   "macro_f1": 0.8435,
+   "f1_fake": 0.8095
+  },
+  "within": {
+   "accuracy": 0.8571,
+   "macro_f1": 0.831,
+   "f1_fake": 0.7646
+  }
+ },
+ "levels": {
+  "L0_raw": {
+   "tfidf_word_lr": {
+    "all": {
+     "accuracy": 0.9838,
+     "macro_f1": 0.9831,
+     "f1_fake": 0.9797
+    },
+    "within": {
+     "accuracy": 0.9845,
+     "macro_f1": 0.9815,
+     "f1_fake": 0.9741
+    },
+    "per_publisher_acc": {
+     "aajtak": 0.9768,
+     "asianet": 0.9851,
+     "oneindia": 0.9948,
+     "boom": 0.9835
+    }
+   },
+   "tfidf_char_lr": {
+    "all": {
+     "accuracy": 0.9876,
+     "macro_f1": 0.9871,
+     "f1_fake": 0.9845
+    },
+    "within": {
+     "accuracy": 0.9854,
+     "macro_f1": 0.9826,
+     "f1_fake": 0.9755
+    },
+    "per_publisher_acc": {
+     "aajtak": 0.9768,
+     "asianet": 0.9851,
+     "oneindia": 1.0,
+     "boom": 1.0
+    }
+   },
+   "fasttext_avg_lr": {
+    "all": {
+     "accuracy": 0.9282,
+     "macro_f1": 0.9258,
+     "f1_fake": 0.9125
+    },
+    "within": {
+     "accuracy": 0.9236,
+     "macro_f1": 0.9114,
+     "f1_fake": 0.8786
+    },
+    "per_publisher_acc": {
+     "aajtak": 0.9106,
+     "asianet": 0.9208,
+     "oneindia": 0.9529,
+     "boom": 0.956
+    }
+   },
+   "cnn_fasttext": {
+    "all": {
+     "accuracy": 0.9776,
+     "macro_f1": 0.9767,
+     "f1_fake": 0.9721
+    },
+    "within": {
+     "accuracy": 0.98,
+     "macro_f1": 0.9763,
+     "f1_fake": 0.967
+    },
+    "per_publisher_acc": {
+     "aajtak": 0.9768,
+     "asianet": 0.9802,
+     "oneindia": 0.9843,
+     "boom": 0.967
+    }
+   }
+  },
+  "L1_destyled": {
+   "tfidf_word_lr": {
+    "all": {
+     "accuracy": 0.9792,
+     "macro_f1": 0.9783,
+     "f1_fake": 0.9739
+    },
+    "within": {
+     "accuracy": 0.98,
+     "macro_f1": 0.9762,
+     "f1_fake": 0.9667
+    },
+    "per_publisher_acc": {
+     "aajtak": 0.9702,
+     "asianet": 0.9835,
+     "oneindia": 0.9843,
+     "boom": 0.978
+    }
+   },
+   "tfidf_char_lr": {
+    "all": {
+     "accuracy": 0.9792,
+     "macro_f1": 0.9782,
+     "f1_fake": 0.9738
+    },
+    "within": {
+     "accuracy": 0.9773,
+     "macro_f1": 0.9727,
+     "f1_fake": 0.9616
+    },
+    "per_publisher_acc": {
+     "aajtak": 0.9603,
+     "asianet": 0.9835,
+     "oneindia": 0.9843,
+     "boom": 0.989
+    }
+   },
+   "fasttext_avg_lr": {
+    "all": {
+     "accuracy": 0.9259,
+     "macro_f1": 0.9234,
+     "f1_fake": 0.9098
+    },
+    "within": {
+     "accuracy": 0.9208,
+     "macro_f1": 0.9083,
+     "f1_fake": 0.8745
+    },
+    "per_publisher_acc": {
+     "aajtak": 0.9106,
+     "asianet": 0.9158,
+     "oneindia": 0.9529,
+     "boom": 0.956
+    }
+   },
+   "cnn_fasttext": {
+    "all": {
+     "accuracy": 0.9807,
+     "macro_f1": 0.9799,
+     "f1_fake": 0.9759
+    },
+    "within": {
+     "accuracy": 0.9827,
+     "macro_f1": 0.9795,
+     "f1_fake": 0.9713
+    },
+    "per_publisher_acc": {
+     "aajtak": 0.9801,
+     "asianet": 0.9802,
+     "oneindia": 0.9948,
+     "boom": 0.9725
+    }
+   }
+  },
+  "L2_degenred": {
+   "tfidf_word_lr": {
+    "all": {
+     "accuracy": 0.9699,
+     "macro_f1": 0.9686,
+     "f1_fake": 0.9622
+    },
+    "within": {
+     "accuracy": 0.9709,
+     "macro_f1": 0.9653,
+     "f1_fake": 0.9514
+    },
+    "per_publisher_acc": {
+     "aajtak": 0.957,
+     "asianet": 0.9769,
+     "oneindia": 0.9738,
+     "boom": 0.967
+    }
+   },
+   "tfidf_char_lr": {
+    "all": {
+     "accuracy": 0.9745,
+     "macro_f1": 0.9735,
+     "f1_fake": 0.9682
+    },
+    "within": {
+     "accuracy": 0.9718,
+     "macro_f1": 0.9664,
+     "f1_fake": 0.953
+    },
+    "per_publisher_acc": {
+     "aajtak": 0.9503,
+     "asianet": 0.9785,
+     "oneindia": 0.9843,
+     "boom": 0.989
+    }
+   },
+   "fasttext_avg_lr": {
+    "all": {
+     "accuracy": 0.9259,
+     "macro_f1": 0.9234,
+     "f1_fake": 0.9096
+    },
+    "within": {
+     "accuracy": 0.9172,
+     "macro_f1": 0.9037,
+     "f1_fake": 0.8675
+    },
+    "per_publisher_acc": {
+     "aajtak": 0.904,
+     "asianet": 0.9175,
+     "oneindia": 0.9372,
+     "boom": 0.978
+    }
+   },
+   "cnn_fasttext": {
+    "all": {
+     "accuracy": 0.9622,
+     "macro_f1": 0.9604,
+     "f1_fake": 0.9521
+    },
+    "within": {
+     "accuracy": 0.9609,
+     "macro_f1": 0.953,
+     "f1_fake": 0.9337
+    },
+    "per_publisher_acc": {
+     "aajtak": 0.947,
+     "asianet": 0.9604,
+     "oneindia": 0.9843,
+     "boom": 0.967
+    }
+   }
+  }
+ },
+ "leave_publisher_out": {
+  "aajtak": {
+   "test_size": 2014,
+   "fake_share": 0.679,
+   "L0_raw": {
+    "tfidf_word_lr": {
+     "accuracy": 0.9593,
+     "macro_f1": 0.9544,
+     "f1_fake": 0.9693
+    },
+    "tfidf_char_lr": {
+     "accuracy": 0.9643,
+     "macro_f1": 0.9598,
+     "f1_fake": 0.9732
+    },
+    "fasttext_avg_lr": {
+     "accuracy": 0.9225,
+     "macro_f1": 0.9124,
+     "f1_fake": 0.9422
+    },
+    "cnn_fasttext": {
+     "accuracy": 0.9593,
+     "macro_f1": 0.9542,
+     "f1_fake": 0.9694
+    }
+   },
+   "L2_degenred": {
+    "tfidf_word_lr": {
+     "accuracy": 0.9315,
+     "macro_f1": 0.9246,
+     "f1_fake": 0.9474
+    },
+    "tfidf_char_lr": {
+     "accuracy": 0.9091,
+     "macro_f1": 0.9015,
+     "f1_fake": 0.9289
+    },
+    "fasttext_avg_lr": {
+     "accuracy": 0.9081,
+     "macro_f1": 0.8954,
+     "f1_fake": 0.9319
+    },
+    "cnn_fasttext": {
+     "accuracy": 0.9404,
+     "macro_f1": 0.9337,
+     "f1_fake": 0.9548
+    }
+   }
+  },
+  "asianet": {
+   "test_size": 4035,
+   "fake_share": 0.183,
+   "L0_raw": {
+    "tfidf_word_lr": {
+     "accuracy": 0.9802,
+     "macro_f1": 0.9672,
+     "f1_fake": 0.9466
+    },
+    "tfidf_char_lr": {
+     "accuracy": 0.9794,
+     "macro_f1": 0.9656,
+     "f1_fake": 0.9439
+    },
+    "fasttext_avg_lr": {
+     "accuracy": 0.9244,
+     "macro_f1": 0.8825,
+     "f1_fake": 0.8123
+    },
+    "cnn_fasttext": {
+     "accuracy": 0.9668,
+     "macro_f1": 0.9462,
+     "f1_fake": 0.9129
+    }
+   },
+   "L2_degenred": {
+    "tfidf_word_lr": {
+     "accuracy": 0.9601,
+     "macro_f1": 0.9364,
+     "f1_fake": 0.8975
+    },
+    "tfidf_char_lr": {
+     "accuracy": 0.943,
+     "macro_f1": 0.9117,
+     "f1_fake": 0.8591
+    },
+    "fasttext_avg_lr": {
+     "accuracy": 0.912,
+     "macro_f1": 0.8594,
+     "f1_fake": 0.7735
+    },
+    "cnn_fasttext": {
+     "accuracy": 0.9375,
+     "macro_f1": 0.902,
+     "f1_fake": 0.8429
+    }
+   }
+  },
+  "boom": {
+   "test_size": 1213,
+   "fake_share": 1.0,
+   "L0_raw": {
+    "tfidf_word_lr": {
+     "accuracy": 0.9159,
+     "macro_f1": 0.4781,
+     "f1_fake": 0.9561
+    },
+    "tfidf_char_lr": {
+     "accuracy": 0.8788,
+     "macro_f1": 0.4677,
+     "f1_fake": 0.9355
+    },
+    "fasttext_avg_lr": {
+     "accuracy": 0.9093,
+     "macro_f1": 0.4763,
+     "f1_fake": 0.9525
+    },
+    "cnn_fasttext": {
+     "accuracy": 0.9077,
+     "macro_f1": 0.4758,
+     "f1_fake": 0.9516
+    }
+   },
+   "L2_degenred": {
+    "tfidf_word_lr": {
+     "accuracy": 0.939,
+     "macro_f1": 0.4843,
+     "f1_fake": 0.9685
+    },
+    "tfidf_char_lr": {
+     "accuracy": 0.8697,
+     "macro_f1": 0.4652,
+     "f1_fake": 0.9303
+    },
+    "fasttext_avg_lr": {
+     "accuracy": 0.9184,
+     "macro_f1": 0.4787,
+     "f1_fake": 0.9575
+    },
+    "cnn_fasttext": {
+     "accuracy": 0.906,
+     "macro_f1": 0.4753,
+     "f1_fake": 0.9507
+    }
+   }
+  }
+ }
+}

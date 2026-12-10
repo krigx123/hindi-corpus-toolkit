@@ -1,0 +1,88 @@
+{
+ "documents_in": 22742,
+ "ambiguous_texts_dropped": 1442,
+ "after_dedup": 17170,
+ "publishers": {
+  "aajtak": {
+   "test": 135,
+   "train": 630,
+   "val": 135
+  },
+  "asianet": {
+   "test": 135,
+   "train": 630,
+   "val": 135
+  },
+  "bbc": {
+   "test": 135,
+   "train": 630,
+   "val": 135
+  },
+  "bhaskar": {
+   "test": 135,
+   "train": 630,
+   "val": 135
+  },
+  "boom": {
+   "test": 135,
+   "train": 630,
+   "val": 135
+  },
+  "oneindia": {
+   "test": 135,
+   "train": 630,
+   "val": 135
+  }
+ },
+ "fakenews": {
+  "aajtak": {
+   "fake": 1367,
+   "real": 647
+  },
+  "amarujala": {
+   "fake": 35,
+   "real": 0
+  },
+  "asianet": {
+   "fake": 737,
+   "real": 3298
+  },
+  "bhaskar": {
+   "fake": 0,
+   "real": 40
+  },
+  "boom": {
+   "fake": 1213,
+   "real": 0
+  },
+  "oneindia": {
+   "fake": 78,
+   "real": 1195
+  },
+  "vishvasnews": {
+   "fake": 15,
+   "real": 0
+  },
+  "zeenews": {
+   "fake": 6,
+   "real": 0
+  }
+ },
+ "fakenews_split": {
+  "train": 6041,
+  "val": 1295,
+  "test": 1295
+ },
+ "topics": {
+  "bbc": {
+   "मनोरंजन": 447,
+   "विज्ञान": 576,
+   "विदेश": 482
+  },
+  "bhaskar": {
+   "मनोरंजन": 954,
+   "विज्ञान": 108,
+   "विदेश": 312
+  }
+ }
+}

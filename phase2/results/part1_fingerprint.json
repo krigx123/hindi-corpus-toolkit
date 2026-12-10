@@ -1,0 +1,355 @@
+{
+ "n": {
+  "train": 3780,
+  "val": 810,
+  "test": 810
+ },
+ "majority_baseline": {
+  "accuracy": 0.1667,
+  "macro_f1": 0.0476
+ },
+ "ortho_logreg": {
+  "val": {
+   "accuracy": 0.9025,
+   "macro_f1": 0.9011
+  },
+  "test": {
+   "accuracy": 0.8889,
+   "macro_f1": 0.8876
+  }
+ },
+ "ortho_gbm": {
+  "val": {
+   "accuracy": 0.9432,
+   "macro_f1": 0.9431
+  },
+  "test": {
+   "accuracy": 0.9432,
+   "macro_f1": 0.9431
+  }
+ },
+ "content_tfidf_words": {
+  "test": {
+   "accuracy": 0.9111,
+   "macro_f1": 0.9115
+  }
+ },
+ "content_tfidf_words_normalised": {
+  "test": {
+   "accuracy": 0.9025,
+   "macro_f1": 0.9023
+  }
+ },
+ "ortho_gbm_after_normalisation": {
+  "test": {
+   "accuracy": 0.7358,
+   "macro_f1": 0.732
+  }
+ },
+ "groups_alone": {
+  "nukta": {
+   "accuracy": 0.4815,
+   "macro_f1": 0.473
+  },
+  "nasal": {
+   "accuracy": 0.3914,
+   "macro_f1": 0.3822
+  },
+  "ya_shruti": {
+   "accuracy": 0.4062,
+   "macro_f1": 0.407
+  },
+  "punctuation": {
+   "accuracy": 0.8568,
+   "macro_f1": 0.8565
+  },
+  "quotes_dashes": {
+   "accuracy": 0.3531,
+   "macro_f1": 0.3316
+  },
+  "encoding": {
+   "accuracy": 0.5827,
+   "macro_f1": 0.5687
+  }
+ },
+ "groups_left_out": {
+  "nukta": {
+   "accuracy": 0.9296,
+   "macro_f1": 0.9293
+  },
+  "nasal": {
+   "accuracy": 0.942,
+   "macro_f1": 0.9418
+  },
+  "ya_shruti": {
+   "accuracy": 0.937,
+   "macro_f1": 0.9367
+  },
+  "punctuation": {
+   "accuracy": 0.7852,
+   "macro_f1": 0.784
+  },
+  "quotes_dashes": {
+   "accuracy": 0.9284,
+   "macro_f1": 0.9281
+  },
+  "encoding": {
+   "accuracy": 0.9247,
+   "macro_f1": 0.9246
+  }
+ },
+ "snippet_length": {
+  "10": {
+   "accuracy": 0.2815,
+   "macro_f1": 0.1954
+  },
+  "25": {
+   "accuracy": 0.3765,
+   "macro_f1": 0.3241
+  },
+  "50": {
+   "accuracy": 0.6333,
+   "macro_f1": 0.6271
+  },
+  "100": {
+   "accuracy": 0.7543,
+   "macro_f1": 0.7428
+  },
+  "200": {
+   "accuracy": 0.8247,
+   "macro_f1": 0.8194
+  },
+  "400": {
+   "accuracy": 0.8951,
+   "macro_f1": 0.8944
+  }
+ },
+ "per_publisher_f1": {
+  "bbc": 0.9963,
+  "bhaskar": 0.9597,
+  "aajtak": 0.9926,
+  "asianet": 0.8498,
+  "oneindia": 0.8788,
+  "boom": 0.9813
+ },
+ "confusion": {
+  "labels": [
+   "bbc",
+   "bhaskar",
+   "aajtak",
+   "asianet",
+   "oneindia",
+   "boom"
+  ],
+  "matrix": [
+   [
+    135,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    131,
+    0,
+    4,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    135,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    6,
+    0,
+    116,
+    12,
+    1
+   ],
+   [
+    0,
+    1,
+    1,
+    17,
+    116,
+    0
+   ],
+   [
+    1,
+    0,
+    1,
+    1,
+    1,
+    131
+   ]
+  ]
+ },
+ "permutation_importance_top": [
+  [
+   "fullstop_per_sent",
+   0.1674
+  ],
+  [
+   "no_space_after_term_share",
+   0.1153
+  ],
+  [
+   "colon_rate",
+   0.083
+  ],
+  [
+   "precomposed_nukta_share",
+   0.062
+  ],
+  [
+   "danda_per_sent",
+   0.0463
+  ],
+  [
+   "pipe_rate",
+   0.0298
+  ],
+  [
+   "nasal_cluster_rate",
+   0.0238
+  ],
+  [
+   "nukta_share_pha",
+   0.0204
+  ],
+  [
+   "latin_letter_rate",
+   0.0184
+  ],
+  [
+   "single_quote_rate",
+   0.0116
+  ],
+  [
+   "nukta_optional_rate",
+   0.0103
+  ],
+  [
+   "hyphen_rate",
+   0.006
+  ],
+  [
+   "comma_rate",
+   0.0042
+  ],
+  [
+   "danda_share",
+   0.0042
+  ],
+  [
+   "question_rate",
+   0.004
+  ]
+ ],
+ "publisher_signatures_median": {
+  "bbc": {
+   "nukta_share_pha": 0.737,
+   "nukta_share_ja": 0.222,
+   "chandrabindu_share": 0.0,
+   "nasal_cluster_share": 0.012,
+   "danda_share": 0.0,
+   "space_before_danda_share": 0.0,
+   "no_space_after_term_share": 0.0,
+   "curly_dquote_rate": 0.0,
+   "straight_dquote_rate": 0.265,
+   "zwj_rate": 0.0,
+   "nbsp_rate": 0.0,
+   "precomposed_nukta_share": 0.0,
+   "yi_share": 0.0,
+   "comma_rate": 6.196
+  },
+  "bhaskar": {
+   "nukta_share_pha": 0.0,
+   "nukta_share_ja": 0.0,
+   "chandrabindu_share": 0.0,
+   "nasal_cluster_share": 0.0,
+   "danda_share": 1.0,
+   "space_before_danda_share": 0.0,
+   "no_space_after_term_share": 0.0,
+   "curly_dquote_rate": 0.0,
+   "straight_dquote_rate": 0.0,
+   "zwj_rate": 0.0,
+   "nbsp_rate": 0.0,
+   "precomposed_nukta_share": 0.565,
+   "yi_share": 0.0,
+   "comma_rate": 5.639
+  },
+  "aajtak": {
+   "nukta_share_pha": 0.0,
+   "nukta_share_ja": 0.0,
+   "chandrabindu_share": 0.0,
+   "nasal_cluster_share": 0.0,
+   "danda_share": 0.0,
+   "space_before_danda_share": 0.0,
+   "no_space_after_term_share": 0.0,
+   "curly_dquote_rate": 0.0,
+   "straight_dquote_rate": 0.0,
+   "zwj_rate": 0.0,
+   "nbsp_rate": 0.0,
+   "precomposed_nukta_share": 0.0,
+   "yi_share": 0.0,
+   "comma_rate": 3.941
+  },
+  "asianet": {
+   "nukta_share_pha": 0.0,
+   "nukta_share_ja": 0.0,
+   "chandrabindu_share": 0.0,
+   "nasal_cluster_share": 0.0,
+   "danda_share": 1.0,
+   "space_before_danda_share": 0.0,
+   "no_space_after_term_share": 0.115,
+   "curly_dquote_rate": 0.0,
+   "straight_dquote_rate": 0.0,
+   "zwj_rate": 0.0,
+   "nbsp_rate": 0.0,
+   "precomposed_nukta_share": 0.0,
+   "yi_share": 0.0,
+   "comma_rate": 5.844
+  },
+  "oneindia": {
+   "nukta_share_pha": 0.0,
+   "nukta_share_ja": 0.0,
+   "chandrabindu_share": 0.0,
+   "nasal_cluster_share": 0.0,
+   "danda_share": 1.0,
+   "space_before_danda_share": 0.0,
+   "no_space_after_term_share": 0.125,
+   "curly_dquote_rate": 0.0,
+   "straight_dquote_rate": 0.0,
+   "zwj_rate": 0.0,
+   "nbsp_rate": 0.0,
+   "precomposed_nukta_share": 0.0,
+   "yi_share": 0.0,
+   "comma_rate": 7.135
+  },
+  "boom": {
+   "nukta_share_pha": 0.692,
+   "nukta_share_ja": 0.167,
+   "chandrabindu_share": 0.013,
+   "nasal_cluster_share": 0.017,
+   "danda_share": 1.0,
+   "space_before_danda_share": 0.0,
+   "no_space_after_term_share": 0.182,
+   "curly_dquote_rate": 0.0,
+   "straight_dquote_rate": 1.75,
+   "zwj_rate": 0.0,
+   "nbsp_rate": 0.0,
+   "precomposed_nukta_share": 0.905,
+   "yi_share": 0.0,
+   "comma_rate": 4.988
+  }
+ }
+}

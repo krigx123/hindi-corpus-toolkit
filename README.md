@@ -119,10 +119,11 @@ pip install -e ".[dev,app,build]"
 pytest
 ```
 
-## Roadmap (Phase 2)
+## Phase 2: orthographic shortcuts
 
-Word embeddings and language models on `sentences_tokenized.txt`, an optional spelling-normalised
-corpus, subword tokenisation (BPE / SentencePiece), named-entity recognition.
+[`phase2/`](phase2/) asks whether Hindi text classifiers read the news or the newsroom: spelling and
+punctuation alone identify the publisher with 94.3% accuracy, and a Hindi fake-news benchmark turns out to be
+solvable by style and genre cues. See [phase2/README.md](phase2/README.md).
 
 ## Licence
 

@@ -8,3 +8,7 @@ corpus_build/
 sources/
 *.pyc
 .DS_Store
+phase2/corpus/
+phase2/models/
+phase2/data/*.tsv
+phase2/data/*.tsv.gz

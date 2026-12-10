@@ -1,0 +1,20 @@
+{
+ "sources": [
+  "hdtb_treebank",
+  "literature",
+  "movie_reviews"
+ ],
+ "sentences": 655444,
+ "tokens": 9161941,
+ "vocab": 61603,
+ "minutes": 2.4,
+ "vector_size": 100,
+ "window": 5,
+ "min_count": 3,
+ "sg": 1,
+ "min_n": 3,
+ "max_n": 5,
+ "epochs": 5,
+ "seed": 42,
+ "bucket": 1000000
+}
