@@ -43,8 +43,7 @@ export function signed(x: number, digits = 1) {
 /** Probabilities: never claim certainty. 0.99997 -> "> 99.9%", 0.00002 -> "< 0.1%". */
 export function prob(p: number) {
   if (p >= 0.9995) return "> 99.9%";
-  if (p > 0 && p < 0.0005) return "< 0.1%";
-  if (p === 0) return "0%";
+  if (p < 0.0005) return "< 0.1%";   // the API rounds to 4 places, so 0 means "below 0.005%", not impossible
   return pct(p);
 }
 

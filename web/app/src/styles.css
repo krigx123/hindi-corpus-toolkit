@@ -289,8 +289,8 @@ table.timetable button.sort:focus-visible { outline: 3px solid var(--focus); out
 /* ---------------------------------------------------------------- station plate (signature) */
 .plate { background: var(--board); color: var(--board-ink); border-radius: var(--radius); padding: var(--s3) var(--s4) var(--s3);
   border: 2px solid var(--board-edge); box-shadow: inset 0 0 0 3px var(--board), inset 0 0 0 4px rgba(17, 17, 17, 0.55); }
-.plate .plate-hi { font-size: var(--t-2xl); font-weight: 700; line-height: 1.45; font-stretch: 105%; }
-.plate .plate-en { font-size: var(--t-md); font-weight: 650; line-height: 1.3; font-stretch: 108%; }
+.plate .plate-hi { font-size: var(--t-2xl); font-weight: 700; line-height: 1.45; }
+.plate .plate-en { font-size: var(--t-md); font-weight: 650; line-height: 1.3; }
 .plate .plate-meta { margin-top: var(--s2); font-size: var(--t-sm); display: flex; justify-content: space-between; gap: var(--s3); font-variant-numeric: tabular-nums; }
 .plate.is-tentative { background: transparent; color: var(--ink); border: 2px dashed var(--rule-strong); box-shadow: none; }
 .plate.is-empty { background: transparent; color: var(--ink-3); border: 2px dashed var(--rule); box-shadow: none; }
