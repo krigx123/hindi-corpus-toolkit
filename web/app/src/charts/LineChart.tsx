@@ -3,7 +3,7 @@
 import { useId } from "react";
 import { useWidth } from "./useWidth";
 
-export type Series = { name: string; points: [number, number][]; finding?: boolean; labelPoints?: boolean; labelAt?: number[]; dashed?: boolean };
+export type Series = { name: string; points: [number, number][]; finding?: boolean; labelPoints?: boolean; labelAt?: number[]; dashed?: boolean; labelLast?: boolean };
 type Scale = "linear" | "log";
 type Props = {
   series: Series[];
@@ -69,7 +69,7 @@ export function LineChart({ series, x, y, refs = [], marker, pointFormat, height
       {marker && (
         <g>
           <line className="marker" x1={sx(marker.x)} x2={sx(marker.x)} y1={M.t} y2={H - M.b} strokeDasharray="2 3" />
-          <text x={sx(marker.x) + (sx(marker.x) > W * 0.7 ? -6 : 6)} y={H - M.b - 8} textAnchor={sx(marker.x) > W * 0.7 ? "end" : "start"} className="lab">{marker.label}</text>
+          <text x={sx(marker.x) + (sx(marker.x) > W * 0.7 ? -6 : 6)} y={H - M.b - 8} textAnchor={sx(marker.x) > W * 0.7 ? "end" : "start"} className="lab halo">{marker.label}</text>
         </g>
       )}
       {ordered.map((s) => (
@@ -81,6 +81,17 @@ export function LineChart({ series, x, y, refs = [], marker, pointFormat, height
               {pointFormat && (!s.labelAt || s.labelAt.includes(p[0])) && <text className="val" x={sx(p[0])} y={sy(p[1]) - 10} textAnchor="middle">{pointFormat(p[1])}</text>}
             </g>
           ))}
+          {s.labelLast && !s.labelPoints && s.points.length > 0 && (() => {
+            const p = s.points[s.points.length - 1];
+            const x = sx(p[0]), y = sy(p[1]);
+            const below = y < M.t + 24;           // near the top: put the label under the point, left of it
+            return (
+              <g>
+                <circle className={`dot${s.finding ? " finding" : ""}`} cx={x} cy={y} r={4.5} />
+                {pointFormat && <text className={`val halo${s.finding ? " finding" : ""}`} x={x - 8} y={below ? y + 20 : y - 10} textAnchor="end">{pointFormat(p[1])}</text>}
+              </g>
+            );
+          })()}
         </g>
       ))}
     </svg>

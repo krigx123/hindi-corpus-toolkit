@@ -220,13 +220,49 @@ def sample(sample_id: str):
     return {"id": sample_id, "title": title, "description": desc, "presegmented": pre, "text": text}
 
 
+TEST_PER_PUBLISHER = 3
+
+
+def _test_articles() -> list[dict]:
+    """Articles from the Phase 2 publisher TEST split (never seen in training), with their true publisher.
+    Only available once the splits are built (python web/dev.py --setup-models)."""
+    tsv = os.path.join(paths.PHASE2, "data", "publishers.tsv")
+    if not os.path.exists(tsv):
+        return []
+    import csv
+    csv.field_size_limit(10**8)
+    picked: dict[str, list] = {}
+    with open(tsv, encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f, delimiter="\t"):
+            n = int(r["n_words"])
+            if r["split"] != "test" or not 120 <= n <= 700:
+                continue
+            lst = picked.setdefault(r["publisher"], [])
+            if len(lst) < TEST_PER_PUBLISHER:
+                lst.append(r)
+    out, k = [], 0
+    for i in range(TEST_PER_PUBLISHER):                      # interleave publishers: no answer in the list order
+        for pub in sorted(picked):
+            if i < len(picked[pub]):
+                r = picked[pub][i]
+                k += 1
+                text = r["text"].replace("\r\n", "\n")
+                out.append({"id": f"t{k}", "source": "test", "title": f"Test article {k}",
+                            "headline": text.split("\n")[0][:200], "words": len(words(text)), "text": text,
+                            "publisher": pub, "name_en": PUBLISHERS[pub][1], "name_hi": PUBLISHERS[pub][0]})
+    return out
+
+
 @app.get("/api/samples-articles")
 def sample_articles():
-    """The web-news sample split into its articles (blank line between articles), for the lens."""
+    """Sample articles for the lens: the Phase 2 test split (true publisher known) when it has been built,
+    then the web-news sample from data/ (publisher unknown)."""
     with open(os.path.join(paths.DATA, SAMPLES["web_news"][0]), encoding="utf-8") as f:
         raw = f.read().replace("\r\n", "\n")
     arts = [a.strip("\n") for a in raw.split("\n\n") if len(words(a)) >= 40]
-    return [{"id": i, "title": a.split("\n")[0][:90], "words": len(words(a)), "text": a} for i, a in enumerate(arts)]
+    web = [{"id": f"w{i + 1}", "source": "web", "title": f"Web article {i + 1}", "headline": a.split("\n")[0][:200],
+            "words": len(words(a)), "text": a, "publisher": None} for i, a in enumerate(arts)]
+    return _test_articles() + web
 
 
 # ---------------------------------------------------------------- Phase 2: orthography lens

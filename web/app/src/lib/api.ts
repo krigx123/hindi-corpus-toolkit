@@ -50,7 +50,7 @@ export type DetectResult = {
 };
 
 export type Sample = { id: string; title: string; description: string; presegmented: boolean };
-export type Article = { id: number; title: string; words: number; text: string };
+export type Article = { id: string; source: "test" | "web"; title: string; headline: string; words: number; text: string; publisher: string | null; name_en?: string; name_hi?: string };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Json = any;
