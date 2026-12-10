@@ -6,7 +6,7 @@ import { DiffText, MarkedText } from "../components/MarkedText";
 import { ErrorNote, Figure, PageHead, Segmented, Skeleton } from "../components/ui";
 import { getJSON, postJSON, type Article, type LensResult } from "../lib/api";
 import { CONVENTIONS, GROUP_LABEL } from "../lib/conventions";
-import { dec, int, pct, prob } from "../lib/format";
+import { dec, int, pct, prob, shortenWords } from "../lib/format";
 
 const pts = (v: number) => `${(v * 100).toFixed(1)} pts`;
 import { useDebounced } from "../lib/useDebounced";
@@ -110,7 +110,7 @@ export default function Lens() {
                 <label htmlFor="lens-sample">Sample article (raw web news, from data/)</label>
                 <select id="lens-sample" value={articleId} onChange={(e) => pick(e.target.value)}>
                   <option value="" disabled>Choose an article…</option>
-                  {articles.map((a) => <option key={a.id} value={a.id}>{a.title.slice(0, 70)} ({a.words} words)</option>)}
+                  {articles.map((a) => <option key={a.id} value={a.id}>{shortenWords(a.title, 70)} ({a.words} words)</option>)}
                 </select>
               </div>
               <div className="row" style={{ alignSelf: "end" }}>

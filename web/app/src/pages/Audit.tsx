@@ -1,4 +1,275 @@
-import { PageHead } from "../components/ui";
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { HBars, type HBarRow } from "../charts/HBars";
+import { ErrorNote, Figure, PageHead, Segmented, Skeleton } from "../components/ui";
+import { postJSON, type DetectResult, type Json, type Score } from "../lib/api";
+import { int, pct, prob, shortenWords } from "../lib/format";
+import { useDebounced } from "../lib/useDebounced";
+import { useResults } from "../lib/useResults";
+
+export const MODEL_NAMES: Record<string, string> = {
+  tfidf_word_lr: "Word TF-IDF + logistic regression",
+  tfidf_char_lr: "Character TF-IDF + logistic regression",
+  fasttext_avg_lr: "Averaged FastText + logistic regression",
+  cnn_fasttext: "CNN on FastText vectors",
+};
+const PUB: Record<string, string> = { aajtak: "AajTak", asianet: "Asianet News", boom: "BOOM", oneindia: "OneIndia", bbc: "BBC Hindi", bhaskar: "Dainik Bhaskar" };
+type Metric = "accuracy" | "macro_f1";
+const pp = (v: number) => `${(v * 100).toFixed(1)} pts`;
+/** signed change in percentage points: −1.4 pts, +0.3 pts (an improvement) */
+const delta = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v * 100).toFixed(1)} pts`;
+
 export default function Audit() {
-  return <div className="page"><PageHead hi="" title="Audit" /></div>;
+  const { data, error, loading } = useResults();
+  const a = data?.phase2.part2_shortcut_audit;
+  const g = data?.phase2.part2c_genre_probe;
+  return (
+    <div className="page">
+      <PageHead hi="शॉर्टकट जाँच — क्या डिटेक्टर ख़बर पढ़ता है या न्यूज़रूम?" title="Shortcut audit"
+        lede={a ? <>Does a Hindi fake-news detector read the news, or the newsroom? Probes that never read a word get close to the full detectors, because in this benchmark the “fake” class is mostly fact-check articles from a few publishers.</> : undefined} />
+      {loading && <Skeleton h="20rem" />}
+      {error != null && <ErrorNote error={error} title="Could not load the results" />}
+      {a && g && (
+        <>
+          <Probes a={a} />
+          <Levels a={a} />
+          <LeaveOut a={a} />
+          <BbcAlarms g={g} />
+          <TryDetector examples={g.examples_bbc_flagged_fake_by_both as string[]} />
+        </>
+      )}
+    </div>
+  );
+}
+
+function Probes({ a }: { a: Json }) {
+  const [metric, setMetric] = useState<Metric>("accuracy");
+  const [scope, setScope] = useState<"all" | "within">("all");
+  const get = (x: Json): Score | undefined => (x?.all ? x[scope] : scope === "all" ? x : undefined);
+  const rows: HBarRow[] = [];
+  const add = (key: string, label: string, sub: string, s: Score | undefined, finding = false) => {
+    if (s) rows.push({ key, label, sub, value: s[metric], finding });
+  };
+  add("maj", "Always say “real”", "majority class", get(a.probe_majority));
+  add("len", "Length only", "number of words", get(a.probe_length_only));
+  add("pub", "Publisher only", "who published it, nothing else", get(a.probe_publisher_prior));
+  add("orth", "Orthography only", "35 spelling and punctuation features, no words", get(a.probe_orthography_only), true);
+  add("orth1", "Orthography after de-styling", "same features after normalisation", get(a.probe_orthography_only_after_L1));
+  Object.keys(MODEL_NAMES).forEach((m) => add(m, MODEL_NAMES[m], "full detector, reads the words", a.levels.L0_raw[m]?.[scope]));
+  const maj = get(a.probe_majority);
+  const fullBest = Math.max(...Object.keys(MODEL_NAMES).map((m) => a.levels.L0_raw[m][scope][metric]));
+  const orth = get(a.probe_orthography_only)!;
+  const scopeText = scope === "all" ? `whole test set (${int(a.sizes.test)} articles)` : `only publishers with both labels (${a.mixed_publishers.map((p: string) => PUB[p] ?? p).join(", ")})`;
+  return (
+    <section className="section" aria-labelledby="probes-h">
+      <Figure id="probes" title={<span id="probes-h">1. Content-blind probes against full detectors</span>}
+        caption={<>On the {scopeText}, a model that sees only spelling and punctuation reaches {pct(orth[metric])} {metric === "accuracy" ? "accuracy" : "macro-F1"}; the best full detector reaches {pct(fullBest)}.</>}
+        controls={<>
+          <Segmented label="Metric" value={metric} onChange={setMetric} options={[{ value: "accuracy", label: "Accuracy" }, { value: "macro_f1", label: "Macro-F1" }]} />
+          <Segmented label="Test set" value={scope} onChange={setScope} options={[{ value: "all", label: "Whole" }, { value: "within", label: "Mixed publishers" }]} />
+        </>}
+        note={<>{maj && <span>Dashed line: always answering “real” ({pct(maj[metric])}).</span>}{scope === "within" && <span>Majority and length probes were scored on the whole test set only.</span>}</>}
+        table={<ScoreTable rows={rows} metric={metric} />}>
+        <HBars ariaLabel="Probe and detector scores" rows={rows} max={1} format={(v) => pct(v)} labelWidth="17rem"
+          refs={maj ? [{ value: maj[metric], label: `majority ${pct(maj[metric])}` }] : []}
+          ticks={[0, 0.25, 0.5, 0.75, 1]} tickFormat={(v) => `${v * 100}%`} />
+      </Figure>
+    </section>
+  );
+}
+
+function ScoreTable({ rows, metric }: { rows: HBarRow[]; metric: Metric }) {
+  return (
+    <div className="table-wrap"><table className="timetable">
+      <thead><tr><th>Model or probe</th><th>What it sees</th><th className="n">{metric === "accuracy" ? "Accuracy" : "Macro-F1"}</th></tr></thead>
+      <tbody>{rows.map((r) => <tr key={r.key} className={r.finding ? "is-finding" : undefined}><th scope="row">{r.label}</th><td className="small">{r.sub}</td><td className="n">{pct(r.value)}</td></tr>)}</tbody>
+    </table></div>
+  );
+}
+
+function Levels({ a }: { a: Json }) {
+  const [scope, setScope] = useState<"all" | "within">("all");
+  const models = Object.keys(MODEL_NAMES);
+  const rows: HBarRow[] = models.flatMap((m) => {
+    const L0 = a.levels.L0_raw[m][scope].macro_f1, L1 = a.levels.L1_destyled[m][scope].macro_f1, L2 = a.levels.L2_degenred[m][scope].macro_f1;
+    return [
+      { key: `${m}-1`, label: MODEL_NAMES[m], sub: "de-styled", value: Math.max(0, L0 - L1), display: delta(L1 - L0) },
+      { key: `${m}-2`, label: "", sub: "de-styled and de-genred", value: Math.max(0, L0 - L2), display: delta(L2 - L0), finding: true },
+    ];
+  });
+  const drops = models.map((m) => a.levels.L0_raw[m][scope].macro_f1 - a.levels.L2_degenred[m][scope].macro_f1);
+  const lows = models.map((m) => a.levels.L2_degenred[m][scope].macro_f1);
+  return (
+    <section className="section" aria-labelledby="levels-h">
+      <Figure title={<span id="levels-h">2. Take away the style, then the genre words</span>}
+        caption={<>De-styled: spelling normalised, publisher names and links removed. De-genred: also the fact-check vocabulary (फ़ैक्ट चेक, दावा, वायरल, फ़र्ज़ी…). Macro-F1 falls by only {pp(Math.min(...drops))} to {pp(Math.max(...drops))}, and every detector still scores at least {pct(Math.min(...lows))}: what remains is the shape of a fact-check article, not a judgement of truth.</>}
+        controls={<Segmented label="Test set" value={scope} onChange={setScope} options={[{ value: "all", label: "Whole" }, { value: "within", label: "Mixed publishers" }]} />}
+        note={<span>Bars show the drop in macro-F1 from the raw text, in percentage points, starting at zero; a “+” is a small gain (no bar).</span>}
+        table={
+          <div className="table-wrap"><table className="timetable">
+            <thead><tr><th>Detector</th><th className="n">Raw</th><th className="n">De-styled</th><th className="n">De-styled and de-genred</th><th className="n">Change</th></tr></thead>
+            <tbody>{models.map((m) => (
+              <tr key={m}><th scope="row">{MODEL_NAMES[m]}</th>
+                <td className="n">{pct(a.levels.L0_raw[m][scope].macro_f1)}</td><td className="n">{pct(a.levels.L1_destyled[m][scope].macro_f1)}</td>
+                <td className="n">{pct(a.levels.L2_degenred[m][scope].macro_f1)}</td>
+                <td className="n">{delta(a.levels.L2_degenred[m][scope].macro_f1 - a.levels.L0_raw[m][scope].macro_f1)}</td></tr>
+            ))}</tbody>
+          </table></div>
+        } tableLabel="Show macro-F1 at each level">
+        <HBars ariaLabel="Drop in macro-F1 when style and genre words are removed" rows={rows} format={pp} labelWidth="17rem" />
+      </Figure>
+    </section>
+  );
+}
+
+function LeaveOut({ a }: { a: Json }) {
+  const [model, setModel] = useState("tfidf_word_lr");
+  const lpo = a.leave_publisher_out as Record<string, Json>;
+  const rows: HBarRow[] = Object.entries(lpo).flatMap(([p, r]) => [
+    { key: `${p}-0`, label: PUB[p] ?? p, sub: `raw · ${pct(r.fake_share, 0)} of its articles are “fake”`, value: r.L0_raw[model].accuracy },
+    { key: `${p}-2`, label: "", sub: "de-genred", value: r.L2_degenred[model].accuracy, finding: true },
+  ]);
+  return (
+    <section className="section" aria-labelledby="lpo-h">
+      <Figure title={<span id="lpo-h">3. Leave one publisher out</span>}
+        caption={<>Train without one publisher, then test on all of its articles. Accuracy stays high even for a publisher the detector has never seen, because fact-check articles look alike across newsrooms. BOOM publishes only fact-checks, so for BOOM accuracy equals the share it calls “fake”.</>}
+        controls={
+          <div className="field">
+            <label htmlFor="lpo-model" className="field-label" style={{ fontSize: "var(--t-xs)" }}>Detector</label>
+            <select id="lpo-model" value={model} onChange={(e) => setModel(e.target.value)} style={{ minWidth: "16rem" }}>
+              {Object.entries(MODEL_NAMES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </select>
+          </div>
+        }
+        table={
+          <div className="table-wrap"><table className="timetable">
+            <thead><tr><th>Held-out publisher</th><th className="n">Articles</th><th className="n">“Fake” share</th><th className="n">Accuracy, raw</th><th className="n">Accuracy, de-genred</th><th className="n">Macro-F1, raw</th><th className="n">Macro-F1, de-genred</th></tr></thead>
+            <tbody>{Object.entries(lpo).map(([p, r]) => (
+              <tr key={p}><th scope="row">{PUB[p] ?? p}</th><td className="n">{int(r.test_size)}</td><td className="n">{pct(r.fake_share, 1)}</td>
+                <td className="n">{pct(r.L0_raw[model].accuracy)}</td><td className="n">{pct(r.L2_degenred[model].accuracy)}</td>
+                <td className="n">{pct(r.L0_raw[model].macro_f1)}</td><td className="n">{pct(r.L2_degenred[model].macro_f1)}</td></tr>
+            ))}</tbody>
+          </table></div>
+        }>
+        <HBars ariaLabel="Accuracy on a held-out publisher, raw and de-genred" rows={rows} max={1} format={(v) => pct(v)} labelWidth="17rem"
+          ticks={[0, 0.25, 0.5, 0.75, 1]} tickFormat={(v) => `${v * 100}%`} />
+      </Figure>
+    </section>
+  );
+}
+
+function BbcAlarms({ g }: { g: Json }) {
+  const models = Object.keys(g.flagged_fake_share);
+  const [model, setModel] = useState(models[0]);
+  const f = g.flagged_fake_share[model];
+  const cats = Object.entries(f.bbc_by_category as Record<string, number>).sort((x, y) => y[1] - x[1]);
+  const max = Math.max(...models.flatMap((m) => Object.values(g.flagged_fake_share[m].bbc_by_category as Record<string, number>))) * 1.05;
+  const social = models.map((m) => g.flagged_fake_share[m].bbc_by_category.Social as number);
+  const rows: HBarRow[] = cats.map(([c, v]) => ({ key: c, label: c, sub: `${pct(g.bbc_genre_word_share_by_category[c], 0)} mention viral posts or claims`, value: v, finding: c === "Social" }));
+  return (
+    <section className="section" aria-labelledby="bbc-h">
+      <Figure title={<span id="bbc-h">4. Real BBC Hindi news flagged as fake, by section</span>}
+        caption={<>The detectors were applied to {int(g.bbc_articles)} BBC Hindi and {int(g.bhaskar_articles)} Dainik Bhaskar articles they never saw; all are real news. They flag {pct(Math.min(...social), 0)} to {pct(Math.max(...social), 0)} of BBC's <strong>Social</strong> section (stories about social-media posts) as fake, against {pct(f.bhaskar_all)} of Bhaskar.</>}
+        controls={
+          <div className="field">
+            <label htmlFor="bbc-model" className="field-label" style={{ fontSize: "var(--t-xs)" }}>Detector</label>
+            <select id="bbc-model" value={model} onChange={(e) => setModel(e.target.value)} style={{ minWidth: "16rem" }}>
+              {models.map((k) => <option key={k} value={k}>{MODEL_NAMES[k] ?? k}</option>)}
+            </select>
+          </div>
+        }
+        note={<span>Dashed lines: share flagged across all BBC articles ({pct(f.bbc_all)}) and all Bhaskar articles ({pct(f.bhaskar_all)}).</span>}
+        table={
+          <div className="table-wrap"><table className="timetable">
+            <thead><tr><th>BBC section</th><th className="n">Flagged as fake</th><th className="n">Mention viral posts or claims</th></tr></thead>
+            <tbody>
+              {cats.map(([c, v]) => <tr key={c} className={c === "Social" ? "is-finding" : undefined}><th scope="row">{c}</th><td className="n">{pct(v)}</td><td className="n">{pct(g.bbc_genre_word_share_by_category[c])}</td></tr>)}
+              <tr><th scope="row">All BBC</th><td className="n">{pct(f.bbc_all)}</td><td /></tr>
+              <tr><th scope="row">All Dainik Bhaskar</th><td className="n">{pct(f.bhaskar_all)}</td><td /></tr>
+            </tbody>
+          </table></div>
+        }>
+        <HBars ariaLabel="Share of real BBC articles flagged as fake, by section" rows={rows} max={max} format={(v) => pct(v)} labelWidth="15rem"
+          refs={[{ value: f.bbc_all, label: `all BBC ${pct(f.bbc_all)}` }]} />
+      </Figure>
+    </section>
+  );
+}
+
+function TryDetector({ examples }: { examples: string[] }) {
+  const [text, setText] = useState(examples[0] ?? "");
+  const [res, setRes] = useState<DetectResult | null>(null);
+  const [err, setErr] = useState<unknown>(null);
+  const [busy, setBusy] = useState(false);
+  const deb = useDebounced(text, 350);
+  useEffect(() => {
+    if (!deb.trim()) { setRes(null); return; }
+    const ac = new AbortController();
+    setBusy(true);
+    postJSON<DetectResult>("/api/detect", { text: deb }, ac.signal)
+      .then((r) => { setRes(r); setErr(null); }).catch((e) => { if (!ac.signal.aborted) setErr(e); })
+      .finally(() => { if (!ac.signal.aborted) setBusy(false); });
+    return () => ac.abort();
+  }, [deb]);
+  const same = useMemo(() => res && res.raw.label === res.normalised.label, [res]);
+  return (
+    <section className="section" aria-labelledby="try-h">
+      <div className="section-head">
+        <div>
+          <h2 id="try-h">5. Try the detector</h2>
+          <p>The word TF-IDF detector, trained on the fake-news benchmark. The box starts with a real BBC Hindi headline from the results file: a story <em>about</em> a viral fake survey. It reads “viral”, “truth”, “what is”, and calls the story fake. Paste any Hindi text to test it.</p>
+        </div>
+      </div>
+      <div className="grid-2">
+        <div className="stack">
+          <div className="field">
+            <label htmlFor="try-text">Text for the detector</label>
+            <textarea id="try-text" lang="hi" rows={5} value={text} onChange={(e) => setText(e.target.value)} />
+          </div>
+          <div>
+            <p className="field-label" id="ex-label">Real BBC Hindi headlines that two detectors flagged as fake (part2c_genre_probe.json)</p>
+            <div className="row" role="group" aria-labelledby="ex-label" style={{ marginTop: "var(--s2)" }}>
+              {examples.map((e) => (
+                <button key={e} type="button" className="chip" lang="hi" aria-pressed={text === e} onClick={() => setText(e)}>{shortenWords(e)}</button>
+              ))}
+            </div>
+            <p className="xs muted" style={{ marginTop: "var(--s2)" }}>In the study the detectors read the whole article; here they see only the headline, so some of these come out real.</p>
+          </div>
+        </div>
+        <div className="stack" aria-live="polite" style={{ opacity: busy ? 0.7 : 1, transition: "opacity 150ms" }}>
+          {err != null && <ErrorNote error={err} title="The detector is not available" />}
+          {res && (
+            <>
+              <div className="verdict">
+                {(["raw", "normalised"] as const).map((k) => (
+                  <div className="v" key={k}>
+                    <div className="lbl">{k === "raw" ? "As written" : "After orthographic normalisation"}</div>
+                    <div className={`big ${res[k].label}`}>{res[k].label === "fake" ? "Fake" : "Real"}</div>
+                    <div className="small">p(fake) = <strong className="num">{prob(res[k].p_fake)}</strong></div>
+                    <div className="pbar top" style={{ gridTemplateColumns: "1fr", marginTop: "var(--s2)" }}>
+                      <span className="track" aria-hidden="true"><span className="fill" style={{ width: `${res[k].p_fake * 100}%`, background: res[k].label === "fake" ? "var(--danger)" : "var(--context)" }} /></span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <p className="small">{same ? "Normalising the spelling does not change the verdict: here the detector reacts to the words, not the orthography." : "Normalising the spelling changes the verdict: the detector was reacting to orthography."}</p>
+              <div>
+                <p className="field-label">Words pushing towards “fake”</p>
+                {res.raw.towards_fake.length ? (
+                  <ul className="term-list" style={{ marginTop: "var(--s2)" }}>{res.raw.towards_fake.map((t) => <li key={t.term} lang="hi">{t.term}<span className="w">+{t.weight.toFixed(2)}</span></li>)}</ul>
+                ) : <p className="small muted">None.</p>}
+              </div>
+              <div>
+                <p className="field-label">Words pushing towards “real”</p>
+                {res.raw.towards_real.length ? (
+                  <ul className="term-list" style={{ marginTop: "var(--s2)" }}>{res.raw.towards_real.map((t) => <li key={t.term} lang="hi">{t.term}<span className="w">−{t.weight.toFixed(2)}</span></li>)}</ul>
+                ) : <p className="small muted">None.</p>}
+              </div>
+              {res.model.test && <p className="xs muted">This exported model scores {pct(res.model.test.accuracy)} accuracy on the benchmark's own test split: high scores on the benchmark, wrong on this real story. See also the <Link to="/lens">Orthography lens</Link>.</p>}
+            </>
+          )}
+        </div>
+      </div>
+    </section>
+  );
 }

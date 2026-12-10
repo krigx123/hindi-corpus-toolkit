@@ -5,12 +5,21 @@ const nfEn = new Intl.NumberFormat("en-US");
 export const int = (n: number | null | undefined) => (n == null ? "–" : nfEn.format(Math.round(n)));
 export const intIN = (n: number | null | undefined) => (n == null ? "–" : nf.format(Math.round(n)));
 
-/** 0.9432 -> "94.3%"; rounding half away from zero on the 3rd decimal of the fraction. */
+/** 0.9432 -> "94.3%". Rounds the stored double exactly like Python's round() in the paper scripts
+ *  (0.9205 is stored as 0.92049999..., so it prints 92.0%, as the README reports). */
 export function pct(x: number | null | undefined, digits = 1) {
   if (x == null || !Number.isFinite(x)) return "–";
-  const f = 10 ** (digits + 2);
-  const v = Math.round((x + Number.EPSILON) * f) / 10 ** digits;
-  return `${v.toFixed(digits)}%`;
+  return `${exactPct(x, digits)}%`;
+}
+
+function exactPct(x: number, digits: number) {
+  // toFixed works on the exact binary value of x; shift the decimal point by string to avoid x*100 rounding error
+  const neg = x < 0;
+  const s = Math.abs(x).toFixed(digits + 2);
+  const [i, f] = s.split(".");
+  const whole = String(Number(i + f.slice(0, 2)));
+  const out = digits > 0 ? `${whole}.${f.slice(2)}` : whole;
+  return neg && Number(out) !== 0 ? `−${out}` : out;
 }
 
 export function dec(x: number | null | undefined, digits = 2) {
@@ -37,4 +46,16 @@ export function prob(p: number) {
   if (p > 0 && p < 0.0005) return "< 0.1%";
   if (p === 0) return "0%";
   return pct(p);
+}
+
+/** Shorten Devanagari text at a word boundary, never inside an akshara (conjunct, matra or joiner). */
+export function shortenWords(s: string, max = 60) {
+  if (s.length <= max) return s;
+  const words = s.split(/\s+/);
+  let out = "";
+  for (const w of words) {
+    if ((out ? out.length + 1 : 0) + w.length > max - 1) break;
+    out = out ? `${out} ${w}` : w;
+  }
+  return `${out || words[0]} …`;
 }
