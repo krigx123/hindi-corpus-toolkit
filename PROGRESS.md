@@ -13,15 +13,15 @@ Venv used here: `~/.venvs/nlp` (Python 3.13). Frontend: `web/app` (npm).
 | `web/api` FastAPI backend (analyze, export, orthography, detect, results, samples) | done |
 | `web/api/data/phase1_corpus.json` snapshot from corpus build (`web/api/scripts/snapshot_phase1.py`) | done |
 | Impeccable init (PRODUCT.md) + direction (concept-seed, contract in `.impeccable/surfaces/`) | done |
-| Frontend scaffold (Vite + React + TS, tokens, shell, charts) | in progress |
-| Screen: Orthography lens | todo |
-| Screen: Analyze | todo |
-| Screen: Shortcut audit | todo |
-| Screen: Overview | todo |
-| Screen: Methods | todo |
-| `web/dev.py` + `web/README.md` | todo |
-| API pytest, Playwright smoke | todo |
-| critique → audit → polish → critique | todo |
+| Frontend scaffold (Vite + React + TS, tokens, shell, charts) | done |
+| Screen: Orthography lens | done (22c21d9; late-sample fix 5b9ddac) |
+| Screen: Analyze | done (3896d14) |
+| Screen: Shortcut audit | done (3935d24) |
+| Screen: Overview | done (7aac961) |
+| Screen: Methods | done (ac7c06c) |
+| `web/dev.py` + `web/README.md` (dev, --serve, --setup-models, --check, --install) | done (f31686f) |
+| API pytest (`web/api/tests`, 24 pass) + Playwright smoke (`web/app/tests`, 10 pass) + root pytest (20 pass) | done |
+| critique → audit → polish → critique | in progress |
 | DESIGN.md (documenter), MORNING_REPORT.md | todo |
 
 ## Screen plans (Impeccable `shape`, answered from the brief; nobody to confirm overnight)
