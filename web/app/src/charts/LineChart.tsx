@@ -1,8 +1,9 @@
 /* SVG line chart with linear or log axes. One accent series (the finding), grey for context,
    dashed reference lines, optional point labels and a vertical marker. */
 import { useId } from "react";
+import { useWidth } from "./useWidth";
 
-export type Series = { name: string; points: [number, number][]; finding?: boolean; labelPoints?: boolean; dashed?: boolean };
+export type Series = { name: string; points: [number, number][]; finding?: boolean; labelPoints?: boolean; labelAt?: number[]; dashed?: boolean };
 type Scale = "linear" | "log";
 type Props = {
   series: Series[];
@@ -18,8 +19,11 @@ type Props = {
 
 export function LineChart({ series, x, y, refs = [], marker, pointFormat, height = 300, width = 680, ariaLabel }: Props) {
   const id = useId();
-  const W = width;
-  const M = { l: y.label ? 64 : 44, r: 20, t: 18, b: x.label ? 52 : 30 };
+  const [box, measured] = useWidth<HTMLDivElement>(width);
+  const W = measured;
+  const narrow = W < 480;
+  const M = { l: y.label ? 68 : 44, r: 20, t: 18, b: x.label ? 52 : 30 };
+  const xticks = narrow && x.ticks.length > 5 ? x.ticks.filter((_, i) => i % 2 === 0 || i === x.ticks.length - 1) : x.ticks;
   const H = height;
   const all = series.flatMap((s) => s.points);
   const ext = (i: 0 | 1, scale: Scale): [number, number] => {
@@ -36,7 +40,8 @@ export function LineChart({ series, x, y, refs = [], marker, pointFormat, height
       .map((p, i) => `${i ? "L" : "M"}${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join("");
   const ordered = [...series].sort((a, b) => Number(!!a.finding) - Number(!!b.finding));
   return (
-    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={`${id}-t`}>
+    <div ref={box} className="chart-box">
+    <svg className="chart" viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-labelledby={`${id}-t`}>
       <title id={`${id}-t`}>{ariaLabel}</title>
       <g className="grid">
         {y.ticks.map((v) => <line key={v} x1={M.l} x2={W - M.r} y1={sy(v)} y2={sy(v)} />)}
@@ -46,7 +51,7 @@ export function LineChart({ series, x, y, refs = [], marker, pointFormat, height
         {y.ticks.map((v) => (
           <text key={v} x={M.l - 8} y={sy(v)} dy="0.35em" textAnchor="end" className="num">{y.format(v)}</text>
         ))}
-        {x.ticks.map((v) => (
+        {xticks.map((v) => (
           <g key={v}>
             <line x1={sx(v)} x2={sx(v)} y1={H - M.b} y2={H - M.b + 5} />
             <text x={sx(v)} y={H - M.b + 20} textAnchor="middle" className="num">{x.format(v)}</text>
@@ -73,11 +78,12 @@ export function LineChart({ series, x, y, refs = [], marker, pointFormat, height
           {s.labelPoints && s.points.map((p) => (
             <g key={p[0]}>
               <circle className={`dot${s.finding ? " finding" : ""}`} cx={sx(p[0])} cy={sy(p[1])} r={4} />
-              {pointFormat && <text className="val" x={sx(p[0])} y={sy(p[1]) - 10} textAnchor="middle">{pointFormat(p[1])}</text>}
+              {pointFormat && (!s.labelAt || s.labelAt.includes(p[0])) && <text className="val" x={sx(p[0])} y={sy(p[1]) - 10} textAnchor="middle">{pointFormat(p[1])}</text>}
             </g>
           ))}
         </g>
       ))}
     </svg>
+    </div>
   );
 }

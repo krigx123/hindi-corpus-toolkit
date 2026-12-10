@@ -417,7 +417,7 @@ table.timetable button.sort:focus-visible { outline: 3px solid var(--focus); out
 .stats-strip dd small { font-size: var(--t-xs); font-weight: 500; color: var(--ink-3); margin-left: 0.3em; }
 
 /* ---------------------------------------------------------------- HBars */
-.hbars { --gutter: 4.25rem; --gap: var(--s4); position: relative; display: grid; row-gap: var(--s2); }
+.hbars { --gap: var(--s4); position: relative; display: grid; row-gap: var(--s2); }
 .hb-row { display: grid; grid-template-columns: var(--lw) minmax(0, 1fr); column-gap: var(--gap); align-items: center; }
 .hb-label { display: flex; flex-direction: column; justify-content: center; font-size: var(--t-sm); line-height: 1.4; min-height: 30px; }
 .hb-sub { font-size: var(--t-xs); color: var(--ink-3); }
@@ -454,3 +454,10 @@ table.timetable button.sort:focus-visible { outline: 3px solid var(--focus); out
 .linklike:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .linklike[aria-pressed="true"] { text-decoration-color: var(--finding); text-decoration-thickness: 2px; }
 code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.88em; background: var(--surface-2); padding: 0.05em 0.3em; border-radius: 2px; }
+
+@media (max-width: 700px) { .tabs { flex-wrap: wrap; overflow-x: visible; } .tabs button { padding: var(--s2) var(--s3); } }
+.chart-box { width: 100%; }
+.chart-box > svg { display: block; max-width: 100%; height: auto; }
+.file-list { columns: 2; margin-top: var(--s3); padding-left: 1.2em; }
+.file-list li { overflow-wrap: anywhere; }
+@media (max-width: 600px) { .file-list { columns: 1; } }

@@ -18,7 +18,9 @@ type Props = {
 export function HBars({ rows, max, format, refs = [], ticks, tickFormat, labelWidth = "13rem", ariaLabel }: Props) {
   const m = max ?? Math.max(...rows.map((r) => r.value), 1e-9);
   const f = (v: number) => Math.max(0, Math.min(1, v / m));
-  const style = { "--lw": labelWidth } as CSSProperties;
+  // reserve room right of the longest bar for its value label, so labels never leave the figure
+  const longest = Math.max(...rows.map((r) => (r.display ?? format(r.value)).length), 4);
+  const style = { "--lw": labelWidth, "--gutter": `${(longest * 0.6 + 0.9).toFixed(2)}em` } as CSSProperties;
   return (
     <div className={`hbars${refs.length ? " has-refs" : ""}`} style={style} role="img" aria-label={ariaLabel}>
       {rows.map((r) => (
