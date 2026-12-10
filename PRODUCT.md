@@ -7,40 +7,79 @@
 web
 
 ## Users
-Students and teachers working on a college NLP project (Phase 1 of an NLP Experiential Learning course, language: Hindi). Students use the web app to clean, segment and analyse Hindi text (bundled samples, pasted text or an uploaded `.txt`) and to show their results; teachers use it to review and assess that work.
+- **Primary:** the teacher and external examiners at the project viva. They have about five minutes to understand the project, try it live on their own Hindi text, and check the evidence behind each claim.
+- **Also:** classmates, and the student presenting from a laptop and a projector.
+- **Earlier users (from setup):** students and teachers using the toolkit for a college NLP project.
 
 ## Product Purpose
-Hindi Corpus Toolkit builds, cleans, segments and analyses Hindi text corpora: type-token analysis, coverage, Zipf and Heaps curves, sentence segmentation, sentence- and word-length statistics, spelling-variant detection and vocabulary growth. It ships as a Python library, a command-line tool (`hindi-corpus`) and a web app. Success: a student or teacher can go from raw Hindi text to trustworthy, explainable statistics and downloadable outputs without writing code.
+Hindi Corpus Toolkit is a research instrument in two phases.
+
+- **Phase 1:**
+  - Builds, cleans, segments and analyses Hindi text corpora.
+  - Cleaning: Unicode NFC, zero-width characters, URLs, and `|` used as a danda.
+  - Sentence splitting scores F1 0.990 against a treebank.
+  - Analysis: type-token counts, coverage, Zipf and Heaps curves, sentence and word lengths, and spelling variants.
+- **Phase 2, "Reading the newsroom, not the news":**
+  - 35 content-free spelling and punctuation features identify the publisher of a Hindi news article.
+  - A Hindi fake-news benchmark turns out to be solvable without reading, because its "fake" class is really fact-check articles.
+
+Success means the viva audience leaves understanding the story from corpus to finding, having seen it work on their own text, and trusting every number because each one traces to a results file or a live computation.
 
 ## Positioning
-Hindi-aware cleaning. Unlike generic text-analysis tools, the pipeline understands Devanagari: Unicode normalisation, danda (`।`) handling and spacing fixes, script filtering, de-duplication, Devanagari word extraction and a sentence splitter that handles abbreviations (`डॉ.`, `प्रो.`) and initials (`एस. के.`). It scores F1 0.990 on Hindi Dependency Treebank gold sentences versus 0.910 for a naive split, and the app shows raw versus clean so the effect of cleaning is visible.
+Hindi-aware cleaning, and a lens on *how* Hindi is written rather than what it says.
+
+- Devanagari-correct normalisation and segmentation.
+- The orthographic conventions (nukta, danda vs full stop, chandrabindu, precomposed nukta, zero-width characters) are made visible in place.
+- These conventions are shown to fingerprint newsrooms and to act as shortcuts for classifiers.
 
 ## Operating Context
-Used in a college course setting: students preparing and presenting project results, teachers checking them. Inputs are bundled sample files in `data/`, pasted text, or uploaded `.txt` files (one paragraph per line). Outputs are tabbed views (coverage, frequency list and Zipf plot, cleaning raw vs clean, segmented sentences, length distributions, spelling variants, vocabulary growth) and a Downloads tab with a "Download all" ZIP of 12 files plus each file separately.
+- Presented live in a viva from a laptop on a projector. The room may be offline.
+- Must run CPU-only on Windows (PowerShell) with Python 3.13 (the project venv is `$HOME\.venvs\nlp`). Python 3.14 cannot install gensim.
+- Inputs:
+  - Pasted or uploaded Hindi text.
+  - Bundled samples from `data/`.
+- Evidence:
+  - Every reported Phase 2 number is in `phase2/results/*.json`.
+  - Phase 1 corpus numbers come from the corpus build output.
+- The original Streamlit app (`src/hindi_corpus/app.py`) stays working. The new web frontend is its successor and sits beside it.
 
 ## Capabilities and Constraints
-- Current web app is Streamlit (`src/hindi_corpus/app.py`, entry `app/streamlit_app.py`), deployable on Streamlit Community Cloud.
-- **Decided direction:** move off Streamlit to a better frontend / UI experience. The replacement stack and hosting are **undecided**.
-- The Python library (`src/hindi_corpus/`) and CLI are the source of truth for all analysis; any new frontend must reuse them, not reimplement the pipeline.
-- Full corpus rebuild (`hindi-corpus build`) is CLI-only and heavy (~2 GB RAM); the web app works on samples and user text.
-- Terminology: tokens, types, coverage, Zipf, Heaps, aksharas, danda, raw vs clean.
+- The analysis logic lives in `src/hindi_corpus/` (`analyze_text`, `export`) and `phase2/scripts/ortho.py` (`features`, `normalize_orthography`, `mask_publisher`). The web layer wraps it and never reimplements it.
+- Phase 2 models are trained by `phase2/scripts/16_export_models.py` and saved with joblib:
+  - the gradient-boosting publisher model;
+  - the word TF-IDF fake-news model.
+- `phase2/results/*.json` and `phase2/scripts/10`–`15` must not be modified.
+- Fonts are bundled locally. There are no network calls at runtime and no paid services.
+- **Stack:** the move off Streamlit was decided by the owner at setup. The new web frontend is Vite + React + TypeScript with a FastAPI backend (see DECISIONS.md).
+- **Terminology:**
+  - Phase 1: tokens, types, coverage, Zipf, Heaps, akshara, danda, raw vs clean.
+  - Phase 2: nukta, chandrabindu, anusvara, precomposed nukta, de-styled, de-genred, probe, leave-one-publisher-out.
 
 ## Brand Commitments
-- Name: Hindi Corpus Toolkit.
-- Voice: academic tone — plain, factual, report-like; no marketing claims.
+- Name: Hindi Corpus Toolkit. Phase 2 title: "Reading the newsroom, not the news".
+- Voice: academic, plain, factual and report-like. No marketing claims.
+- Tone of the interface: a precise, quiet research instrument with an Indian editorial feel.
+- Ruled out: generic SaaS gradients, purple-blue glass, emoji, and the stock "AI" look.
 
 ## Evidence on Hand
-- Full-corpus results: 18.4 M words, 228 k word types, 1.12 M sentences from six public sources (README, `docs/RESULTS.md`).
-- Sentence splitter F1 0.990 on HDTB gold sentences.
-- Figures in `docs/img/` (coverage, Zipf, Heaps, sentence and word length) and app screenshots (`app_coverage.png`, `app_cleaning.png`, `app_lengths.png`).
-- Sample data in `data/`.
-- No testimonials, user counts or deployment metrics exist; do not invent them.
+- `phase2/results/part1_fingerprint.json`: publisher accuracy, confusion matrix, feature groups, snippet length, importance.
+- `phase2/results/part2_shortcut_audit.json`: probes, text levels, leave-one-publisher-out.
+- `phase2/results/part2b_cross_publisher.json`: BBC→Bhaskar transfer, variant counts.
+- `phase2/results/part2c_genre_probe.json`: BBC false alarms by section, example headlines.
+- `phase2/results/embedding_checks.json`, `phase2/data/data_log.json`: embedding checks, dataset sizes and splits.
+- Figures: `docs/img/`, `phase2/plots/`. Samples: `data/`.
+- There are no testimonials, user counts or deployment metrics. None may be invented.
 
 ## Product Principles
-1. Show the Hindi-specific cleaning, don't just claim it: raw vs clean stays visible and explainable.
-2. Numbers must be trustworthy and traceable to the library's output.
-3. Serve both the student doing the work and the teacher checking it.
-4. Report, don't sell: academic clarity over persuasion.
+1. **Show, don't claim.** The cleaning and the orthographic conventions are visible in place, on the user's own text.
+2. **Every number is traceable.** It comes from a results file or a live API call, never typed by hand.
+3. **Hindi typography first.** Devanagari is never split mid-cluster, letter-spaced, uppercased or truncated.
+4. **Report, don't sell.** Limitations and run-to-run variance are stated as plainly as the findings.
 
 ## Accessibility & Inclusion
-Devanagari legibility is required: Hindi text, conjuncts and matras must render clearly at every size, with fonts that fully support Devanagari.
+- WCAG AA contrast.
+- Keyboard navigation with a visible focus.
+- An alt text or a data table for every chart.
+- Responsive down to a phone.
+- Readable on a projector.
+- Devanagari legibility at every size, with enough line-height for matras and conjuncts.
