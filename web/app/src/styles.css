@@ -499,3 +499,30 @@ h1[tabindex="-1"]:focus { outline: none; }
   ol.route-row { padding-left: 52px; }
   .route-block.p2 .route-line { right: auto; }
 }
+
+/* ---------------------------------------------------------------- methods (read surface) */
+.read-layout { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: var(--s7); align-items: start; margin-top: var(--s5); }
+.toc { position: sticky; top: var(--s5); font-size: var(--t-sm); }
+.toc-h { font-weight: 650; color: var(--ink-3); font-size: var(--t-xs); margin-bottom: var(--s2); }
+.toc ol { list-style: none; margin: 0; padding: 0 0 0 var(--s3); border-left: 3px solid var(--rule); }
+.toc li + li { margin-top: var(--s2); }
+.toc a { color: var(--ink-2); text-decoration: none; }
+.toc a:hover { color: var(--ink); text-decoration: underline; }
+.prose section { scroll-margin-top: var(--s5); }
+.prose section:first-child h2 { margin-top: 0; }
+.prose .table-wrap { margin: var(--s4) 0 var(--s5); }
+.prose p + p { margin-top: var(--s3); }
+.cell-sub { display: block; font-weight: 400; font-size: var(--t-xs); color: var(--ink-3); margin-top: 2px; }
+.cell-sub.inline { display: inline; }
+table.timetable tr.total th, table.timetable tr.total td { font-weight: 650; border-top: 2px solid var(--rule-strong); }
+dl.claims { margin: var(--s4) 0 0; }
+dl.claims dt { font-weight: 650; color: var(--ink); margin-top: var(--s5); }
+dl.claims dt:first-child { margin-top: 0; }
+dl.claims dd { margin: var(--s2) 0 0; color: var(--ink-2); }
+pre.cmd { background: var(--surface-2); border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--s3) var(--s4);
+  overflow-x: auto; font-size: var(--t-sm); margin: var(--s3) 0; }
+pre.cmd code { background: none; padding: 0; }
+@media (max-width: 900px) {
+  .read-layout { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
+  .toc { position: static; }
+}
