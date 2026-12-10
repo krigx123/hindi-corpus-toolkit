@@ -96,5 +96,39 @@ Every choice made while building `web/` overnight, with the options considered a
 - **Problem:** The browser's `Intl.Segmenter` grapheme clusters split conjuncts like क्ष (क्‌ + ष) in many browsers.
 - **Choice:** The API splits text into orthographic syllables (aksharas) in Python and tags each with the conventions it contains. The UI only renders the given clusters, so a highlight can never split a conjunct or detach a matra.
 
+### D11. Models are exported, not committed
+- **Options:** commit the `.joblib` files; download them from a release; rebuild them locally.
+- **Choice:** rebuild locally with `python web/dev.py --setup-models` (runs the corpus build, `10_build_data.py` and the new `16_export_models.py`). `phase2/models/` is already gitignored, pickles are tied to the scikit-learn version, and the data carries the sources' licences. The export checks itself against the paper (publisher GBM 94.32% = `part1_fingerprint.json`) and writes `model_card.json`, which the Methods screen shows.
+
+### D12. The exported fake-news detector reads masked text
+- **Options:** train on raw text (the 98.4% figure of `part2_shortcut_audit.json`) or on text with publisher names and URLs masked (the recipe of `12b_genre_probe.py`).
+- **Choice:** masked, like the genre probe. The "Try the detector" box replays the genre-probe finding (a real BBC viral-news headline flagged fake), so it should be the same detector. Its own test accuracy (98.2%) is shown separately and labelled, never mixed with the paper's numbers.
+
+### D13. Phase 1 headline numbers come from a committed snapshot
+- **Problem:** the Overview and Methods need the full-corpus numbers (18.4 M words, F1 0.9905), but the 500 MB corpus is not in git.
+- **Choice:** `web/api/scripts/snapshot_phase1.py` copies the summary JSON of `hindi-corpus build`'s analysis folder into `web/api/data/phase1_corpus.json` (60 KB). Every on-screen Phase 1 number is read from it.
+
+### D14. Numbers are formatted from the stored doubles, never retyped
+- Percentages round the exact stored double (0.9205 → 92.0%, as in the README), using string arithmetic on `toFixed` rather than `x*100`.
+- Probabilities never print 100%: values ≥ 99.95% show "> 99.9%".
+- The splitter F1 is shown to four places (0.9905) because the JSON holds 0.9905 and the README rounds it to 0.990; four places avoids a rounding disagreement.
+- Changes are signed with a true minus sign; "−0.3 pts" vs "+0.3 pts" is explicit.
+
+### D15. "Drivers" in the lens are occlusion effects
+- **Options:** permutation importance (global, from the results), SHAP (new dependency), occlusion.
+- **Choice:** occlusion: for this text, set each feature to its training median and measure the drop in the predicted publisher's probability. It needs no new dependency, explains *this* text, and reads plainly ("without this, the probability falls by 12 pts").
+
+### D16. One command, two modes
+- `python web/dev.py`: API (uvicorn) + Vite dev server with live reload.
+- `python web/dev.py --serve`: builds the app and serves everything from FastAPI on one port. Recommended for the viva: no Node process at runtime, works offline.
+- Python processes run with `PYTHONUTF8=1` so Hindi file I/O works on Windows consoles. Children are stopped with `taskkill /T` on Windows.
+
+### D17. Truncation only at word boundaries
+- Long Devanagari labels (headline chips, article titles) are shortened by whole words (`shortenWords`), never by characters, so no akshara is cut.
+
+### D18. Tests
+- `web/api/tests` (pytest, TestClient): every route; the five test words; ZWJ, BOM, precomposed nukta, danda, pipe; empty and oversize input; the missing-models path. Model-dependent tests skip with an explanation when the models are absent.
+- `web/app/tests/smoke.spec.ts` (Playwright): starts `dev.py --serve` on port 8123, pastes text into every screen at 1440 and 390 px, and fails on any console error.
+
 ## Open
-(none yet)
+(none)
