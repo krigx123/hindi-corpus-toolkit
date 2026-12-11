@@ -72,7 +72,8 @@ export default function Cleaning() {
             {rules.map((r, i) => (
               <li key={r.key} className={`${r.key === step ? "current" : ""}${r.enabled ? "" : " off"}`}>
                 <label className="rule-switch">
-                  <input type="checkbox" checked={r.enabled} onChange={(e) => setEnabled((m) => ({ ...(m ?? {}), [r.key]: e.target.checked }))} />
+                  {/* the switch follows the reader at once; counts follow when the server answers */}
+                  <input type="checkbox" checked={enabled ? enabled[r.key] !== false : r.enabled} onChange={(e) => setEnabled((m) => ({ ...(m ?? {}), [r.key]: e.target.checked }))} />
                   <span className="rule-name"><span className="rule-no">{i + 1}</span>{r.label}</span>
                 </label>
                 <button type="button" className="rule-count linklike" onClick={() => { setStep(r.key); setView("step"); }}

@@ -246,7 +246,7 @@ function YourText() {
           </Figure>
           <div>
             <p className="field-label">Words the corpus has never seen ({int(res.unseen_types)} types, {pct(res.unseen_tokens / res.tokens)} of your words)</p>
-            {res.unseen.length ? <ul className="term-list" style={{ marginTop: "var(--s2)" }}>{res.unseen.map((u) => <li key={u.word} lang="hi">{u.word}{u.count > 1 && <span className="w">×{u.count}</span>}</li>)}</ul>
+            {res.unseen.length ? <ul className="term-list unseen-list" style={{ marginTop: "var(--s2)" }}>{res.unseen.map((u) => <li key={u.word} lang="hi">{u.word}{u.count > 1 && <span className="w">×{u.count}</span>}</li>)}</ul>
               : <p className="small muted">None: every word of your text is in the corpus.</p>}
             {res.rarest_seen.length > 0 && <>
               <p className="field-label" style={{ marginTop: "var(--s4)" }}>Your rarest words that the corpus does know</p>

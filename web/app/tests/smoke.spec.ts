@@ -83,3 +83,87 @@ for (const width of [1440, 390]) {
     });
   });
 }
+
+/* ---------------------------------------------------------------- Phase 1 stations */
+const TRICKY = "डॉ. एस. के. सिंह ने 3.5 करोड़ दिए।";
+
+for (const width of [1440, 390]) {
+  test.describe(`Phase 1 at ${width}px`, () => {
+    test.use({ viewport: { width, height: width > 600 ? 900 : 844 } });
+
+    test("corpus: sources, format checks and the token waterfall", async ({ page }) => {
+      const errors = watchConsole(page);
+      await page.goto("/corpus");
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Corpus");
+      await expect(page.locator(".source-card")).toHaveCount(6);
+      await expect(page.locator(".waterfall .hb-row")).toHaveCount(10);
+      await expect(page.locator(".waterfall")).toContainText("18,389,223");
+      await page.locator("#funnel-src").selectOption("oneindia_boom");
+      await expect(page.locator(".waterfall .wf-total").first()).toContainText("4,984,240");
+      // the chapter strip marks this station
+      await expect(page.locator(".chapter-line li.here")).toContainText("Corpus");
+      expect(errors).toEqual([]);
+    });
+
+    test("cleaning lab: rules switch on and off, hidden characters show", async ({ page }) => {
+      const errors = watchConsole(page);
+      await page.goto("/cleaning");
+      await page.locator("#lab-text").fill(`${TEST_WORDS} | ${TRICKY}`);
+      await expect(page.locator(".lab-line")).toHaveCount(1);
+      await expect(page.locator(".lab-line-meta")).toContainText("ZWJ");
+      const zw = page.locator(".rule-list li").filter({ hasText: "Zero-width" });
+      await expect(zw.locator(".rule-count")).toHaveText("1 change");
+      await page.getByRole("radio", { name: "All steps" }).check();
+      await expect(page.locator(".lab-text ins").filter({ hasText: "।" }).first()).toBeVisible();
+      await zw.getByRole("checkbox").uncheck();
+      await expect(zw.locator(".rule-count")).toHaveText("off");
+      expect(errors).toEqual([]);
+    });
+
+    test("sentence splitter: every decision has a rule", async ({ page }) => {
+      const errors = watchConsole(page);
+      await page.goto("/sentences");
+      await page.locator("#seg-text").fill(`${TRICKY} क्या यह सही है? हाँ!`);
+      await expect(page.locator(".seg-col").first()).toContainText("3 sentences");
+      await page.getByRole("button", { name: /डॉ\.: abbreviation/ }).click();
+      await expect(page.locator(".rule-panel")).toContainText("abbreviation");
+      await expect(page.locator(".seg-col.naive .seg-col-head")).toContainText("6 sentences");
+      await page.getByRole("button", { name: "| as danda" }).click();
+      await expect(page.locator(".seg-col").first()).toContainText("2 sentences");
+      await expect(page.locator(".error-case").first()).toBeVisible();
+      expect(errors).toEqual([]);
+    });
+
+    test("vocabulary: coverage slider, word lookup and your text", async ({ page }) => {
+      const errors = watchConsole(page);
+      await page.goto("/vocabulary");
+      await page.getByRole("button", { name: "90%" }).click();
+      await expect(page.locator(".cov-readout")).toContainText("7,446");
+      const slider = page.getByRole("slider");
+      await slider.focus();
+      await page.keyboard.press("Home");
+      await expect(slider).toHaveAttribute("aria-valuenow", "1");
+      await page.locator("#ws-q").fill("हिन्दी");
+      await page.getByRole("button", { name: "हिन्दी", exact: true }).click();
+      await expect(page.locator(".word-card .akshara")).toHaveCount(2);
+      await expect(page.locator(".word-card .term-list")).toContainText("हिंदी");
+      await page.locator("#yt-text").fill(`${TEST_WORDS} झकझकाहटवाला`);
+      await page.getByRole("button", { name: "Compare with the corpus" }).click();
+      await expect(page.getByText("Words the corpus has never seen")).toBeVisible();
+      await expect(page.locator(".unseen-list")).toContainText("झकझकाहटवाला");
+      expect(errors).toEqual([]);
+    });
+
+    test("lengths and variants: words broken into aksharas, variant groups, bridge to Phase 2", async ({ page }) => {
+      const errors = watchConsole(page);
+      await page.goto("/lengths");
+      await expect(page.locator(".word-breaker .akshara")).toHaveText(["क्ष", "त्रि", "य"]);
+      await page.locator(".word-breaker").getByRole("button", { name: `पोस्${ZWJ}ट` }).click();
+      await expect(page.locator(".word-breaker .tag-hidden")).toHaveText("ZWJ");
+      await expect(page.locator(".variant-table tbody tr").first()).toBeVisible();
+      await page.getByRole("link", { name: /Open the Orthography lens/ }).click();
+      await expect(page).toHaveURL(/\/lens$/);
+      expect(errors).toEqual([]);
+    });
+  });
+}
