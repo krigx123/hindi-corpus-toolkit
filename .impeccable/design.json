@@ -1,0 +1,401 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T01:09:39.828129+00:00",
+  "title": "Design System: Hindi Corpus Toolkit",
+  "extensions": {
+    "colorMeta": {
+      "railway-navy": {
+        "role": "primary",
+        "displayName": "Railway Navy",
+        "canonical": "#13285a",
+        "tonalRamp": [
+          "#0a1531",
+          "#0f1f47",
+          "#13285a",
+          "#1d3672",
+          "#3a5394",
+          "#6d82b8",
+          "#a9b6d8",
+          "#e3e8f4"
+        ],
+        "dark": "#0b1a3d"
+      },
+      "board-yellow": {
+        "role": "primary",
+        "displayName": "Station-Board Yellow",
+        "canonical": "#f5c518",
+        "tonalRamp": [
+          "#3d3004",
+          "#6b5508",
+          "#a8850c",
+          "#d9a800",
+          "#f5c518",
+          "#f8d757",
+          "#fbe79a",
+          "#fef7dc"
+        ],
+        "dark": "#f5c518"
+      },
+      "finding-blue": {
+        "role": "secondary",
+        "displayName": "Finding Blue",
+        "canonical": "#1f4fbf",
+        "tonalRamp": [
+          "#0c1e4a",
+          "#15337d",
+          "#1f4fbf",
+          "#3d6ad6",
+          "#6c8fe6",
+          "#8db0ff",
+          "#bfd2fd",
+          "#e3ebfb"
+        ],
+        "dark": "#8db0ff"
+      },
+      "context-grey": {
+        "role": "neutral",
+        "displayName": "Context Grey",
+        "canonical": "#8d96a5",
+        "tonalRamp": [
+          "#22262d",
+          "#3d4554",
+          "#576071",
+          "#7d8696",
+          "#8d96a5",
+          "#a9b2bf",
+          "#d3d9e1",
+          "#f4f6f8"
+        ],
+        "dark": "#6b7791"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#121722",
+        "tonalRamp": [
+          "#121722",
+          "#2a303c",
+          "#3d4554",
+          "#576071",
+          "#7d8696",
+          "#a9b2bf",
+          "#d3d9e1",
+          "#f4f6f8"
+        ],
+        "dark": "#e9edf4"
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Ground",
+        "canonical": "#f4f6f8",
+        "tonalRamp": [
+          "#0d1220",
+          "#141b2c",
+          "#1b2438",
+          "#46526b",
+          "#a9b2bf",
+          "#d3d9e1",
+          "#e9edf2",
+          "#f4f6f8"
+        ],
+        "dark": "#0d1220"
+      },
+      "conv-nukta": {
+        "role": "convention",
+        "displayName": "Nukta Teal",
+        "canonical": "#0b6f6a",
+        "dark": "#5fd3cb"
+      },
+      "conv-nasal": {
+        "role": "convention",
+        "displayName": "Nasal Orange",
+        "canonical": "#a64b07",
+        "dark": "#f4a868"
+      },
+      "conv-ya": {
+        "role": "convention",
+        "displayName": "Ya Olive",
+        "canonical": "#4f6d0e",
+        "dark": "#b4d466"
+      },
+      "conv-danda": {
+        "role": "convention",
+        "displayName": "Danda Slate",
+        "canonical": "#3b4a6b",
+        "dark": "#a9b8d8"
+      },
+      "conv-stop": {
+        "role": "convention",
+        "displayName": "Stop Red",
+        "canonical": "#b3202b",
+        "dark": "#ff8b8f"
+      },
+      "conv-invisible": {
+        "role": "convention",
+        "displayName": "Invisible Magenta",
+        "canonical": "#9a1277",
+        "dark": "#f08ad3"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "English page h1, under the Hindi page title."
+      },
+      "figure-number": {
+        "displayName": "Figure number",
+        "purpose": "Overview station result figures."
+      },
+      "plate-hindi": {
+        "displayName": "Plate Hindi",
+        "purpose": "Publisher name on the station plate."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section h2."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Figure titles, station names, prose h3."
+      },
+      "title-hindi": {
+        "displayName": "Hindi page title",
+        "purpose": "Hindi line above every page h1."
+      },
+      "reading": {
+        "displayName": "Reading pane",
+        "purpose": "Lens text with convention marks."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "UI and English prose."
+      },
+      "body-hindi": {
+        "displayName": "Hindi body",
+        "purpose": "Any running Devanagari."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Controls, nav, field labels, panel titles."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Table heads, legends, notes, sub-lines."
+      }
+    },
+    "themes": {
+      "mechanism": "<html data-theme=\"dark\"> set before first paint from Auto/Light/Dark (localStorage); CSS reads only [data-theme=\"dark\"]",
+      "darkTokensSuffix": "-dark"
+    },
+    "shadows": [
+      {
+        "name": "plate-keyline",
+        "value": "inset 0 0 0 3px #f5c518, inset 0 0 0 4px rgba(17,17,17,0.55)",
+        "purpose": "Station plate inner keyline only."
+      },
+      {
+        "name": "scroll-fade",
+        "value": "inset 0 -10px 10px -10px rgba(0,0,0,0.25)",
+        "purpose": "Bottom of scroll boxes."
+      },
+      {
+        "name": "mark-underline",
+        "value": "inset 0 -2px 0 <convention hue>",
+        "purpose": "Convention marks in text."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Bar widths (220ms probability bars, 260ms HBars)."
+      },
+      {
+        "name": "stale-fade",
+        "value": "opacity 150ms ease-out",
+        "purpose": "Reading pane dims to 0.6 while stale."
+      },
+      {
+        "name": "replay",
+        "value": "width 300ms ease-out",
+        "purpose": "Word-by-word replay progress."
+      },
+      {
+        "name": "shimmer",
+        "value": "1.4s linear infinite",
+        "purpose": "Skeleton loading."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "All durations under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stack-bars",
+        "value": "600px"
+      },
+      {
+        "name": "stack-pairs",
+        "value": "700px"
+      },
+      {
+        "name": "two-up",
+        "value": "760px"
+      },
+      {
+        "name": "nav-menu",
+        "value": "860px"
+      },
+      {
+        "name": "route-vertical",
+        "value": "900px"
+      },
+      {
+        "name": "single-column",
+        "value": "1000px"
+      }
+    ],
+    "charts": {
+      "refDash": "4 3",
+      "markerDash": "2 3",
+      "seriesDash": "6 4",
+      "textSize": "13px",
+      "refLabelSize": "12px",
+      "findingStroke": 2.5,
+      "contextStroke": 2,
+      "dotRadius": 4
+    }
+  },
+  "components": [
+    {
+      "name": "Top bar with nav stations",
+      "kind": "nav",
+      "refersTo": "nav-station-current",
+      "description": "Navy shell, bilingual brand, current station on a yellow plate.",
+      "html": "<header class=\"ds-topbar\"><a class=\"ds-brand\" href=\"#\"><span lang=\"hi\">हिन्दी कॉर्पस टूलकिट</span><small>Hindi Corpus Toolkit</small></a><nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Overview</a><a href=\"#\">Analyze</a><a href=\"#\">Orthography lens</a></nav></header>",
+      "css": ".ds-topbar{font-family:\"Anek Devanagari Variable\",\"Noto Sans Devanagari\",system-ui,sans-serif;display:flex;align-items:center;gap:2rem;background:var(--navy,#13285a);color:#fff;border-bottom:3px solid var(--board,#f5c518);padding:.75rem 1.5rem}.ds-brand{display:flex;flex-direction:column;color:#fff;text-decoration:none;line-height:1.25;font-weight:650;font-size:1.125rem}.ds-brand small{font-size:.875rem;font-weight:500;color:#c9d3ea}.ds-nav{display:flex;gap:.25rem;margin-left:auto}.ds-nav a{color:#fff;text-decoration:none;padding:.5rem .75rem;border-radius:4px;font-size:.9375rem;font-weight:520}.ds-nav a:hover{background:#1d3672}.ds-nav a:focus-visible{outline:3px solid #f5c518;outline-offset:2px}.ds-nav a:active{background:#0f1f47}.ds-nav a[aria-current=page]{background:#f5c518;color:#111;font-weight:640}"
+    },
+    {
+      "name": "Station plate",
+      "kind": "custom",
+      "refersTo": "station-plate",
+      "description": "Predicted publisher: Hindi over English, tabular probability; dashed when tentative.",
+      "html": "<div class=\"ds-plate\"><div class=\"ds-plate-hi\" lang=\"hi\">आज तक</div><div class=\"ds-plate-en\">AajTak</div><div class=\"ds-plate-meta\"><span>probability</span><strong>99.8%</strong></div></div><div class=\"ds-plate ds-tentative\"><div class=\"ds-flag\">Early guess, 18 words</div><div class=\"ds-plate-hi\" lang=\"hi\">बूम</div><div class=\"ds-plate-en\">BOOM</div></div>",
+      "css": ".ds-plate{font-family:\"Anek Devanagari Variable\",\"Noto Sans Devanagari\",system-ui,sans-serif;background:#f5c518;color:#111;border:2px solid #d9a800;border-radius:4px;padding:.75rem 1rem;box-shadow:inset 0 0 0 3px #f5c518,inset 0 0 0 4px rgba(17,17,17,.55);margin-bottom:1rem;max-width:20rem}.ds-plate-hi{font-size:1.75rem;font-weight:700;line-height:1.45}.ds-plate-en{font-weight:650;line-height:1.3}.ds-plate-meta{margin-top:.5rem;font-size:.9375rem;display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}.ds-tentative{background:transparent;color:#121722;border:2px dashed #a9b2bf;box-shadow:none}.ds-flag{font-size:.875rem;font-weight:650;color:#3d4554}"
+    },
+    {
+      "name": "Buttons",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Navy primary and outlined default, 40px tall.",
+      "html": "<button class=\"ds-btn ds-primary\">Try the Orthography lens</button> <button class=\"ds-btn\">Clear</button>",
+      "css": ".ds-btn{font-family:\"Anek Devanagari Variable\",\"Noto Sans Devanagari\",system-ui,sans-serif;min-height:40px;padding:.5rem 1rem;border-radius:4px;border:1px solid #a9b2bf;background:#fff;color:#121722;font-weight:560;font-size:.9375rem;cursor:pointer}.ds-btn:hover{background:#e9edf2}.ds-btn:focus-visible{outline:3px solid #1f4fbf;outline-offset:2px}.ds-btn:active{background:#d3d9e1}.ds-btn:disabled{opacity:.55;cursor:not-allowed}.ds-primary{background:#13285a;color:#fff;border-color:#13285a}.ds-primary:hover{background:#1d3672}.ds-primary:active{background:#0f1f47}"
+    },
+    {
+      "name": "Segmented control",
+      "kind": "input",
+      "refersTo": "segmented-checked",
+      "description": "Radio group strip; checked segment navy.",
+      "html": "<div class=\"ds-seg\"><label><input type=\"radio\" name=\"ds-m\" checked><span>Conventions</span></label><label><input type=\"radio\" name=\"ds-m\"><span>Normalise</span></label></div>",
+      "css": ".ds-seg{font-family:\"Anek Devanagari Variable\",\"Noto Sans Devanagari\",system-ui,sans-serif;display:inline-flex;border:1px solid #a9b2bf;border-radius:4px;overflow:hidden;background:#fff}.ds-seg label{position:relative}.ds-seg input{position:absolute;opacity:0;inset:0;margin:0}.ds-seg span{display:block;padding:6px .75rem;min-height:36px;line-height:1.5;font-size:.9375rem;cursor:pointer}.ds-seg label+label span{border-left:1px solid #a9b2bf}.ds-seg span:hover{background:#e9edf2}.ds-seg input:checked+span{background:#13285a;color:#fff;font-weight:600}.ds-seg input:focus-visible+span{outline:3px solid #1f4fbf;outline-offset:-3px}.ds-seg input:active+span{background:#d3d9e1}"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Choice chip; pressed is finding tint.",
+      "html": "<button class=\"ds-chip\" aria-pressed=\"false\" lang=\"hi\">सुप्रीम कोर्ट की टिप्पणी</button> <button class=\"ds-chip\" aria-pressed=\"true\" lang=\"hi\">बजट 2024</button>",
+      "css": ".ds-chip{font-family:\"Anek Devanagari Variable\",\"Noto Sans Devanagari\",system-ui,sans-serif;min-height:32px;padding:.25rem .75rem;border-radius:4px;border:1px solid #a9b2bf;background:#fff;color:#121722;font-size:.9375rem;line-height:1.55;cursor:pointer}.ds-chip:hover{background:#e9edf2}.ds-chip:focus-visible{outline:3px solid #1f4fbf;outline-offset:2px}.ds-chip:active{background:#d3d9e1}.ds-chip[aria-pressed=true]{background:#e3ebfb;border-color:#1f4fbf}"
+    },
+    {
+      "name": "Mark chip and convention marks",
+      "kind": "custom",
+      "refersTo": "mark-chip",
+      "description": "Convention swatch chip with count, and marks in running Hindi.",
+      "html": "<button class=\"ds-mchip\" aria-pressed=\"true\"><span class=\"ds-mk ds-nukta\">फ़</span>Nukta <b>4</b></button> <button class=\"ds-mchip\"><span class=\"ds-mk ds-stop\">.</span>Latin full stop <b>5</b></button><p class=\"ds-read\" lang=\"hi\">वेब सीरी<span class=\"ds-mk ds-nukta\">ज़</span> से जुड़े मामले<span class=\"ds-mk ds-stop\">.</span></p>",
+      "css": ".ds-mchip{font-family:\"Anek Devanagari Variable\",\"Noto Sans Devanagari\",system-ui,sans-serif;display:inline-flex;align-items:center;gap:.5rem;min-height:34px;padding:2px .5rem 2px 2px;border:1px solid #a9b2bf;border-radius:4px;background:#fff;color:#121722;font-size:.9375rem;cursor:pointer}.ds-mchip b{font-weight:650;color:#3d4554;font-variant-numeric:tabular-nums}.ds-mchip:hover{background:#e9edf2}.ds-mchip:focus-visible{outline:3px solid #1f4fbf;outline-offset:2px}.ds-mchip:active{background:#d3d9e1}.ds-mchip[aria-pressed=true]{border-color:#1f4fbf;box-shadow:inset 0 0 0 1px #1f4fbf;background:#e3ebfb}.ds-mk{border-radius:2px;padding:.05em .12em}.ds-nukta{background:#d4efed;box-shadow:inset 0 -2px 0 #0b6f6a}.ds-stop{background:#fbdfe1;box-shadow:inset 0 -2px 0 #b3202b;color:#b3202b;font-weight:700}.ds-read{font-family:\"Anek Devanagari Variable\",\"Noto Sans Devanagari\",system-ui,sans-serif;font-size:1.1875rem;line-height:2.05}"
+    },
+    {
+      "name": "Timetable table",
+      "kind": "card",
+      "refersTo": "timetable-head",
+      "description": "Bilingual heads, hairline rows, right-aligned tabular numbers, finding row tinted.",
+      "html": "<div class=\"ds-tw\"><table class=\"ds-tt\"><thead><tr><th><span lang=\"hi\">दावा</span>Claim</th><th class=\"n\"><span lang=\"hi\">मान</span>Value</th></tr></thead><tbody><tr><td>Publisher from words (TF-IDF)</td><td class=\"n\">91.1%</td></tr><tr class=\"f\"><td>Publisher from orthography alone</td><td class=\"n\">94.3%</td></tr></tbody></table></div>",
+      "css": ".ds-tw{border:1px solid #d3d9e1;border-radius:4px;background:#fff;overflow-x:auto}.ds-tt{font-family:\"Anek Devanagari Variable\",\"Noto Sans Devanagari\",system-ui,sans-serif;border-collapse:collapse;width:100%;font-size:.9375rem;color:#121722}.ds-tt th,.ds-tt td{padding:.5rem .75rem;border-bottom:1px solid #d3d9e1;text-align:left}.ds-tt thead th{background:#e9edf2;font-size:.875rem;font-weight:620;color:#3d4554;vertical-align:bottom}.ds-tt th span{display:block;font-weight:560;font-size:.9375rem}.ds-tt .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.ds-tt tbody tr:last-child td{border-bottom:0}.ds-tt tr.f td{background:#e3ebfb}"
+    },
+    {
+      "name": "HBars figure",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "Figure panel with one blue finding bar, grey context, dashed reference, table fallback.",
+      "html": "<figure class=\"ds-fig\"><h3>Publisher accuracy</h3><div class=\"ds-row\"><span>Orthography (GBM)</span><i><b class=\"fd\" style=\"width:88%\"></b><em>94.3%</em></i></div><div class=\"ds-row\"><span>Chance</span><i><b style=\"width:18%\"></b><em>16.7%</em></i></div><details><summary>Show the numbers as a table</summary>…</details></figure>",
+      "css": ".ds-fig{font-family:\"Anek Devanagari Variable\",\"Noto Sans Devanagari\",system-ui,sans-serif;margin:0;background:#fff;border:1px solid #d3d9e1;border-radius:4px;padding:1rem 1.5rem;color:#121722}.ds-fig h3{margin:0 0 .75rem;font-size:1.1875rem;font-weight:620}.ds-row{display:grid;grid-template-columns:11rem 1fr;gap:1rem;align-items:center;min-height:30px;font-size:.9375rem}.ds-row i{position:relative;display:block;height:30px;border-left:1px solid #a9b2bf}.ds-row b{position:absolute;left:0;top:6px;height:18px;background:#8d96a5;border-radius:0 2px 2px 0}.ds-row b.fd{background:#1f4fbf}.ds-row em{position:absolute;right:0;top:4px;font-style:normal;font-weight:620;font-variant-numeric:tabular-nums}.ds-fig summary{cursor:pointer;font-size:.9375rem;color:#3d4554;font-weight:560;margin-top:.75rem}.ds-fig summary:hover{color:#121722}.ds-fig summary:focus-visible{outline:3px solid #1f4fbf;outline-offset:2px}.ds-fig summary:active{color:#1f4fbf}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Station Board and the Timetable",
+    "overview": "The app reads like Indian Railways bilingual signage: a navy shell bar, Hindi set above English on every heading, and evidence laid out like *Trains at a Glance*, with numbers in disciplined right-aligned columns. The world is carried by type, palette, density and a few signature moves (the yellow station plate, the Overview route line with its interchange, the timetable table). Navigation, controls and layout stay standard web components; the world is a register, not a costume.\n\nThe ground is cool white (dark: night navy), ink is near-black, and colour carries meaning, never decoration. Station-board yellow marks \"you are here\" and \"this is the answer\". One blue is the finding; grey is context. Each orthographic convention owns one fixed colour, used the same in running text, legend table, chips and feature tables. State is shown by line form (solid against dashed), not by a new hue.\n\nThe system rejects the category default of a grey SaaS dashboard with KPI cards and gradients. It also rejects anything that breaks Devanagari: letter-spacing, uppercase, or a cut through an akshara.",
+    "keyCharacteristics": [
+      "Bilingual stacking: Hindi line above the English line, on page heads, nav brand, plates, stations, chart labels and table heads.",
+      "One typeface (Anek Devanagari Variable), weight axis only, from 400 to 700.",
+      "Navy shell, cool white ground, yellow only on signature plates.",
+      "One finding blue, grey for context, dashed lines for references and tentative states.",
+      "Fixed colour per orthographic convention, explained by a legend table.",
+      "Tabular numerals in every column, value label on every bar, a table behind every chart.",
+      "Flat: hairline rules and tonal surfaces; the only shadows are the plate's inner edge and the scroll-box fade."
+    ],
+    "rules": [
+      {
+        "name": "The Plate Rule",
+        "body": "Station-board yellow means \"you are here\" or \"this is the answer\": the prediction plate, the current nav station, the route interchange, and the shell's yellow edge. It never fills a button, a chart mark, a badge or a section background.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Blue Rule",
+        "body": "A chart has one finding series in Finding Blue; everything else is Context Grey. If two series need to be told apart and neither is the finding, separate them by dash, not by a second hue.",
+        "section": "colors"
+      },
+      {
+        "name": "The Fixed Legend Rule",
+        "body": "A convention's colour never changes between text, chip, legend table and feature table, and no other element borrows a convention hue. Within a group, the variant is told apart by a dashed underline (precomposed nukta, nasal cluster, pipe), not by a new colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Hindi First Rule",
+        "body": "Where a label is bilingual, the Hindi line sits above the English line: page heads, brand, plate, stations, bar labels, publisher bars and timetable heads (`.th-hi`).",
+        "section": "typography"
+      },
+      {
+        "name": "The Whole Akshara Rule",
+        "body": "Devanagari is never letter-spaced, uppercased, ellipsis-truncated or split. Highlights are rendered from server-computed aksharas; long labels are shortened by whole words only. Negative tracking (-0.01em) exists only on the English `h1` and Latin numerals.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Every number in a column, plate, bar label or stat uses tabular numerals and is right-aligned in tables.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do set the Hindi line above the English line wherever a label is bilingual.",
+      "Do give running Devanagari a line-height of at least 1.75 (2.05 in the reading pane).",
+      "Do keep one finding series in Finding Blue (#1f4fbf; dark #8db0ff) and everything else in Context Grey (#8d96a5).",
+      "Do draw reference levels (chance, paper curve, \"this text\") as dashed lines in ink-3, and show tentative or empty states with dashed outlines.",
+      "Do use the fixed convention colours (`--c-*`) for orthographic marks and nowhere else, and keep the legend table on the lens.",
+      "Do start every bar at zero, label every bar's value, and put a \"Show the numbers as a table\" fallback under every chart.",
+      "Do use tabular numerals and right-align numeric columns in timetable tables.",
+      "Do render highlights from server aksharas and shorten long Devanagari labels by whole words."
+    ],
+    "donts": [
+      "Don't use station-board yellow (#f5c518) outside the plate, the current nav station, the route interchange and the shell's yellow edge: no yellow buttons, chart marks, badges or panels.",
+      "Don't letter-space, uppercase or ellipsis-truncate Devanagari, or let the browser split a cluster.",
+      "Don't add a second accent hue to a chart; separate non-finding series by dash style.",
+      "Don't reuse a convention colour as a status or decorative colour, or change a convention's colour between views.",
+      "Don't add drop shadows, gradients or KPI cards; depth is hairlines and surface tones.",
+      "Don't use a second typeface or the width axis; Anek Devanagari Variable at weights 400 to 700 carries everything.",
+      "Don't make normalised characters vanish; strike them through."
+    ]
+  }
+}

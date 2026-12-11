@@ -25,7 +25,7 @@ export function Histogram({ bins, yFormat, xLabel, yLabel, height = 260, finding
   const sy = (v: number) => H - M.b - (v / nice) * (H - M.t - M.b);
   const ticks = [0, nice / 2, nice];
   const every = Math.ceil(bins.length / Math.max(4, Math.floor((W - 80) / 40)));
-  const labelVals = bins.length <= Math.floor((W - 80) / 34);
+  const labelVals = bins.length <= Math.floor((W - 80) / 40);   // 12px labels need about 40px per bin
   return (
     <div ref={box} className="chart-box">
     <svg className="chart" viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-labelledby={`${id}-t`}>
@@ -40,7 +40,7 @@ export function Histogram({ bins, yFormat, xLabel, yLabel, height = 260, finding
         <g key={b.label}>
           <rect className={`bar${finding ? " finding" : ""}`} x={M.l + i * bw + 1} width={Math.max(bw - 2, 1)} y={sy(b.value)} height={H - M.b - sy(b.value)} />
           {labelVals && b.value > 0 && (
-            <text className="val" x={M.l + i * bw + bw / 2} y={sy(b.value) - 5} textAnchor="middle" fontSize={bins.length > 14 ? 10 : 12}>{yFormat(b.value)}</text>
+            <text className="val" x={M.l + i * bw + bw / 2} y={sy(b.value) - 5} textAnchor="middle" fontSize={12}>{yFormat(b.value)}</text>
           )}
           {i % every === 0 && <text x={M.l + i * bw + bw / 2} y={H - M.b + 18} textAnchor="middle" className="num">{b.label}</text>}
         </g>
