@@ -117,13 +117,16 @@ Read this section first when resuming the Phase 1 work. Brief: give Phase 1 the 
 | Read web/README, MORNING_REPORT, DECISIONS, PRODUCT, DESIGN, README, hindi_corpus, web/api, web/app | done |
 | variants.py fixed (nasal only before stops; ये never merged with ए), tests; spelling-variant merges 14,662 → 14,157 | done |
 | segment.py: `segment_explained` (reasons per boundary) on the same decision core; identical output on all 677,412 corpus paragraphs; frozen reference test | done |
-| normalize.py: cleaning rules as named steps (`CLEAN_STEPS`, `clean_steps`); reference test | done (full-corpus identity check: pending) |
-| tokenize.py: `split_aksharas` | done (all-vocabulary check: pending) |
-| build.py: token accounting (raw tokens per removal step) → cleaning_log.json `token_accounting`; corpus rebuilt with `--skip-fetch` | in progress |
-| snapshot_phase1.py extended (sources + format checks, funnel, noise, coverage, Zipf/Heaps, vocab, lengths per source, variants, segmenter errors) | todo |
-| API routes: clean steps, segment explained, vocabulary lookup/compare, aksharas | todo |
-| IA + Phase 1 screens | todo |
-| critique → audit → polish → critique; tests; docs; PHASE1_REPORT.md | todo |
+| normalize.py: cleaning rules as named steps (`CLEAN_STEPS`, `clean_steps`); identical on all 725,135 raw paragraphs | done |
+| tokenize.py: `split_aksharas` (agrees with `aksharas` on all 228,252 types but 20 debris tokens) | done |
+| build.py: token accounting → cleaning_log.json `token_accounting`; corpus rebuilt (`--skip-fetch`): all other outputs byte-identical | done |
+| snapshot_phase1.py extended; data 63 kB JSON + 1.16 MB vocab .tsv.gz | done |
+| API: /api/phase1/{clean, clean-rules, rules, segment, vocab/search, vocab/word, vocab/coverage, vocab/compare, aksharas}; 26 new tests | done |
+| IA: two chapters (top bar) + chapter strip + next-station links (`src/lib/routes.ts`, `components/ChapterStrip.tsx`) | done |
+| Stations: Corpus, Cleaning lab, Sentences, Vocabulary, Lengths & variants; Analyze in-depth links; Overview + Methods updated | done |
+| Smoke tests: 10 Phase 1 browser tests added (20 total) | done |
+| critique → audit → polish → critique | in progress |
+| screenshots web/screenshots/phase1, docs, PHASE1_REPORT.md | todo |
 
 ## Shape: information architecture (Impeccable shape, answered from the brief)
 - **Two chapters, drawn as two railway lines.** Top bar: Overview · Phase 1: the corpus · Phase 2: the finding · Methods. Inside a chapter, a "line strip" under the top bar shows its stations in order, with the current one on the board-yellow plate:
