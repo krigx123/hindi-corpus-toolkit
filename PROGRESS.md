@@ -145,3 +145,8 @@ Read this section first when resuming the Phase 1 work. Brief: give Phase 1 the 
 - **Vocabulary**: coverage curve with a draggable cursor ("N words cover X%"); word search over all 228,252 types with a detail (rank, frequency, share, cumulative coverage, aksharas, variants); Zipf and Heaps raw vs clean; "your text vs the corpus".
 - **Lengths & variants**: sentence-length distributions by source (news vs fiction), word length in aksharas vs code points with a word broken into both; variant groups with a link to the lens.
 - **Analyze**: same tool; each result links to the station that explains it.
+
+
+## Shirorekha re-skin (after Phase 1)
+- Done: user chose direction 5. Fonts swapped to Rozha One + Yantramanav (@fontsource, offline); tokens, shell, chapter strip, page heads, panels, figures, tables, plate, Overview hero rewritten in `web/app/src/styles.css` (Shirorekha layer at the end) and `pages/Overview.tsx`. DESIGN.md rewritten; DECISIONS D31.
+- Checked: all 10 screens at 1440/390, light/dark, no console errors, no horizontal overflow; pytest 32, API 50, Playwright 20 pass. Screenshots in `web/screenshots/` refreshed.

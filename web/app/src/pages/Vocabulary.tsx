@@ -238,7 +238,7 @@ function YourText() {
       {res && (
         <div className="grid-2" style={{ marginTop: "var(--s4)" }}>
           <Figure title={<span>Share of your {int(res.tokens)} words covered</span>}
-            caption={<>Blue: your text. The corpus figure is how much the same words cover of the corpus itself.</>}
+            caption={<>Gold: your text. The corpus figure is how much the same words cover of the corpus itself.</>}
             table={<div className="table-wrap"><table className="timetable"><thead><tr><th>Corpus words</th><th className="n">Your text</th><th className="n">The corpus</th></tr></thead>
               <tbody>{res.tiers.map((t, i) => <tr key={t.top}><th scope="row">{i === res.tiers.length - 1 ? "All" : `Top ${int(t.top)}`}</th><td className="n">{pct(t.share)}</td><td className="n">{pct(t.corpus_share)}</td></tr>)}</tbody></table></div>}>
             <HBars ariaLabel="Share of your text covered by the corpus's top words" max={1} format={(v) => pct(v)} labelWidth="11rem"

@@ -234,7 +234,7 @@ function NoiseCompare({ res }: { res: CleanResult }) {
       <div className="section-head">
         <div>
           <h2 id="noise-h">What the raw tokens are: your text and the corpus</h2>
-          <p>Each whitespace token sorted by what it is, using the same rules as the corpus build. Blue: your text; grey: all {corpus ? "six sources" : "sources"}.</p>
+          <p>Each whitespace token sorted by what it is, using the same rules as the corpus build. Gold: your text; grey: all {corpus ? "six sources" : "sources"}.</p>
         </div>
         <Segmented label="Count" value={unit} onChange={setUnit} options={[{ value: "types", label: "Types" }, { value: "tokens", label: "Tokens" }]} />
       </div>

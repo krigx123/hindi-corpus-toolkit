@@ -3,7 +3,7 @@ import { Link, NavLink } from "react-router-dom";
 import { neighbours, type Chapter } from "../lib/routes";
 import { Icon } from "./ui";
 
-/** The chapter's stations as a short railway line under the top bar; "you are here" on the yellow plate. */
+/** The chapter's stations as a short railway line under the top bar; hanging from one bar; "you are here" is marigold. */
 export function ChapterStrip({ chapter, path }: { chapter: Chapter; path: string }) {
   const line = useRef<HTMLOListElement>(null);
   const [fade, setFade] = useState("");

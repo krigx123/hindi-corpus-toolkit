@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ErrorNote, Icon, PageHead, Skeleton } from "../components/ui";
-import type { Json } from "../lib/api";
+import { ErrorNote, Icon, Skeleton } from "../components/ui";
+import { getJSON, type CodePoint, type Json } from "../lib/api";
 import { compact, dec, int, pct, signed } from "../lib/format";
 import { useResults } from "../lib/useResults";
 import { MODEL_NAMES } from "../lib/models";
@@ -9,8 +9,8 @@ import { CHAPTERS } from "../lib/routes";
 
 const STATION_NAME: Record<string, string> = Object.fromEntries(CHAPTERS.flatMap((c) => c.stations.map((x) => [x.to, x.label])));
 
-/* The project's story as one railway route: three Phase 1 stations (grey), an interchange,
-   three Phase 2 stations (blue). Every figure is read from /api/results. */
+/* The project's story: a hero word split into aksharas by the toolkit, then three Phase 1 stations
+   and three Phase 2 stations, each hanging from its chapter's bar. Every figure is read from /api/results. */
 
 type Station = {
   id: string; phase: 1 | 2; interchange?: boolean;
@@ -19,19 +19,52 @@ type Station = {
   covers: string[];
 };
 
+const HERO = "न्यूज़रूम";
+type Split = { aksharas: string[]; akshara_count: number; codepoints: CodePoint[] };
+
 export default function Overview() {
   const { data, error, loading } = useResults();
+  const [split, setSplit] = useState<Split | null>(null);
+  // the hero word is split by the toolkit itself (hindi_corpus.tokenize.split_aksharas), not by the browser
+  useEffect(() => {
+    const ac = new AbortController();
+    getJSON<Split>(`/api/phase1/aksharas/${encodeURIComponent(HERO)}`, ac.signal).then(setSplit).catch(() => {});
+    return () => ac.abort();
+  }, []);
   return (
-    <div className="page">
-      <PageHead hi="ख़बर नहीं, न्यूज़रूम पढ़ना" title="Reading the newsroom, not the news"
-        lede={data
-          ? <>Phase 1 builds and measures a Hindi corpus of <strong>{compact(data.phase1.clean.tokens)}</strong> words. Phase 2 finds that how a newsroom spells Hindi identifies it (<strong>{pct(data.phase2.part1_fingerprint.ortho_gbm.test.accuracy)}</strong> of articles), and that a fake-news benchmark falls to a probe that reads no words (<strong>{pct(data.phase2.part2_shortcut_audit.probe_orthography_only.all.accuracy)}</strong>).</>
-          : <>How a newsroom spells and punctuates Hindi identifies it, and a Hindi fake-news benchmark can be solved without reading the news.</>}>
-        <div className="actions">
-          <Link className="btn primary" to="/corpus">Start with the corpus <Icon name="arrow" /></Link>
-          <Link className="btn" to="/lens">Jump to the Orthography lens</Link>
+    <div className="page overview">
+      <header className="hero">
+        <div className="hero-hang">
+          <p className="hero-word" lang="hi">{HERO}</p>
         </div>
-      </PageHead>
+        {split && (
+          <ol className="hero-aks" lang="hi" aria-label={`${HERO}: ${split.akshara_count} aksharas`}>
+            {split.aksharas.map((a, i) => (
+              <li key={i}><b>{a}</b><small>{Array.from(a).length} code point{Array.from(a).length === 1 ? "" : "s"}</small></li>
+            ))}
+          </ol>
+        )}
+        <div className="hero-intro">
+          <div>
+            <p className="hi-title" lang="hi">ख़बर नहीं, न्यूज़रूम पढ़ना</p>
+            <h1 tabIndex={-1}>Reading the newsroom, not the news</h1>
+            <p className="lede">{data
+              ? <>Phase 1 builds and measures a Hindi corpus of <strong>{compact(data.phase1.clean.tokens)}</strong> words. Phase 2 finds that how a newsroom spells Hindi identifies it (<strong>{pct(data.phase2.part1_fingerprint.ortho_gbm.test.accuracy)}</strong> of articles), and that a fake-news benchmark falls to a probe that reads no words (<strong>{pct(data.phase2.part2_shortcut_audit.probe_orthography_only.all.accuracy)}</strong>).</>
+              : <>How a newsroom spells and punctuates Hindi identifies it, and a Hindi fake-news benchmark can be solved without reading the news.</>}</p>
+            <div className="actions">
+              <Link className="btn primary" to="/corpus">Start with the corpus <Icon name="arrow" /></Link>
+              <Link className="btn" to="/lens">Jump to the Orthography lens</Link>
+            </div>
+          </div>
+          {split && (
+            <aside className="anatomy" aria-label="Why the toolkit counts aksharas">
+              <p className="anatomy-n">{split.akshara_count} aksharas, {split.codepoints.length} code points</p>
+              <p>A reader sees <span lang="hi">{HERO}</span> as {split.akshara_count} written syllables hanging from one line; a computer stores {split.codepoints.length} characters. The toolkit counts word lengths in aksharas and never lets a highlight split one.</p>
+              <Link to="/lengths">Break any word apart <Icon name="arrow" size={14} /></Link>
+            </aside>
+          )}
+        </div>
+      </header>
       {loading && <Skeleton h="24rem" />}
       {error != null && <ErrorNote error={error} title="Could not load the results" />}
       {data && <Story d={data} />}

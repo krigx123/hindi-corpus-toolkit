@@ -1,18 +1,27 @@
-import "@fontsource-variable/anek-devanagari/wght.css";
+import "@fontsource/yantramanav/400.css";
+import "@fontsource/yantramanav/500.css";
+import "@fontsource/yantramanav/700.css";
+import "@fontsource/rozha-one/400.css";
 import "./styles.css";
-import zwjFont from "@fontsource-variable/anek-devanagari/files/anek-devanagari-devanagari-wght-normal.woff2?url";
+import y400 from "@fontsource/yantramanav/files/yantramanav-devanagari-400-normal.woff2?url";
+import y500 from "@fontsource/yantramanav/files/yantramanav-devanagari-500-normal.woff2?url";
+import y700 from "@fontsource/yantramanav/files/yantramanav-devanagari-700-normal.woff2?url";
+import r400 from "@fontsource/rozha-one/files/rozha-one-devanagari-400-normal.woff2?url";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 
-// ZWJ/ZWNJ appear in both the Devanagari and the Latin subset files. Re-register the Devanagari file
-// for U+200C-200D last, so joiners inside a conjunct (पोस्‍ट) are shaped by the same font as their cluster.
+// ZWJ/ZWNJ appear in both the Devanagari and the Latin subset files, and the Latin file is declared last.
+// Re-register each Devanagari file for U+200C-200D, so a joiner inside a conjunct (पोस्‍ट) is shaped by
+// the same font as the rest of its cluster.
 if ("fonts" in document) {
-  const f = new FontFace("Anek Devanagari Variable", `url(${zwjFont}) format("woff2")`, {
-    unicodeRange: "U+200C-200D", weight: "100 800", display: "swap",
-  });
-  document.fonts.add(f);
+  const faces: [string, string, string][] = [
+    ["Yantramanav", y400, "400"], ["Yantramanav", y500, "500"], ["Yantramanav", y700, "700"], ["Rozha One", r400, "400"],
+  ];
+  for (const [family, url, weight] of faces) {
+    document.fonts.add(new FontFace(family, `url(${url}) format("woff2")`, { unicodeRange: "U+200C-200D", weight, display: "swap" }));
+  }
 }
 
 createRoot(document.getElementById("root")!).render(

@@ -1,6 +1,6 @@
 /* A waterfall in HTML: totals are bars from zero; each removal step is a bar hanging from the running
    total, so the eye can follow where the tokens went. Labels wrap (Devanagari-safe); every value is labelled.
-   One step may be the finding (blue); everything else is context grey. */
+   One step may be the finding (marigold); everything else is context grey. */
 import type { CSSProperties, ReactNode } from "react";
 
 export type WaterfallRow =

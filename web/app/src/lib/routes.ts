@@ -1,4 +1,4 @@
-/* The app as two railway lines (chapters) plus Overview and Methods. One source of truth for the top bar,
+/* The app as two chapters plus Overview and Methods. One source of truth for the top bar,
    the chapter strip, page titles and "next station" links. */
 
 export type Station = { to: string; label: string; hi: string; title: string };

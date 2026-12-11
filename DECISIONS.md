@@ -175,5 +175,10 @@ Every choice made while building `web/` overnight, with the options considered a
 ### D30. Variant groups wear the lens's convention colours
 - The snapshot tags each group with the convention that separates its spellings (nukta, chandrabindu, nasal cluster, य). The Lengths station colours them exactly as the Orthography lens does (Fixed Legend Rule), and ends with the bridge to Phase 2.
 
+### D31. Visual world: Shirorekha replaces the station board
+- **Decision:** re-skin the whole app in direction 5 of `web/design-options/`, chosen by the user: ink on paper, headings hanging from heavy bars (10/6/2px), one marigold accent, Rozha One for display and Yantramanav for text, square corners, no boxes or shadows. The Overview opens with न्यूज़रूम split into aksharas live by the API.
+- **Options considered:** the five directions in `web/design-options/` (station board refined, proof sheet, bahi-khata ledger, evening bulletin, Shirorekha).
+- **Why:** the user's choice. It also makes the project's own idea (aksharas, not code points) the visual centrepiece. Structure, copy, data and behaviour are unchanged; the old railway metaphor survives only in component names (stations, chapter strip). Marigold is darkened to #bf7f00 for chart marks and #8a5b00 for text so both meet contrast on paper; convention colours are kept exactly, so the lens legend is unchanged.
+
 ## Open
 (none)

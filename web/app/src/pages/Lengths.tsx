@@ -71,10 +71,10 @@ function SentenceLengths({ p }: { p: Json }) {
             refs={[{ value: all.median, label: `all ${all.median}` }]} />
         </Figure>
         <Figure level={2} title={<span>The whole distribution, two sources at a time</span>}
-          caption={<>Share of sentences with each length, up to {MAXL} words. Blue: {NAMES[pick]}; grey dashed: {NAMES[cmp]}.</>}
+          caption={<>Share of sentences with each length, up to {MAXL} words. Gold: {NAMES[pick]}; grey dashed: {NAMES[cmp]}.</>}
           controls={
             <div className="row">
-              <div className="field"><label htmlFor="sl-a" className="field-label" style={{ fontSize: "var(--t-xs)" }}>Blue</label>
+              <div className="field"><label htmlFor="sl-a" className="field-label" style={{ fontSize: "var(--t-xs)" }}>Gold</label>
                 <select id="sl-a" value={pick} onChange={(e) => setPick(e.target.value)}>{ids.filter((id) => id !== cmp).map((id) => <option key={id} value={id}>{NAMES[id]}</option>)}</select></div>
               <div className="field"><label htmlFor="sl-b" className="field-label" style={{ fontSize: "var(--t-xs)" }}>Grey</label>
                 <select id="sl-b" value={cmp} onChange={(e) => setCmp(e.target.value)}>{ids.filter((id) => id !== pick).map((id) => <option key={id} value={id}>{NAMES[id]}</option>)}</select></div>

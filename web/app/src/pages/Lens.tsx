@@ -302,7 +302,7 @@ const Firming = forwardRef<HTMLElement, { res: LensResult; hist: Hist[]; replay:
         </button>
       </div>
       {replay && <p className="replay-progress" aria-live="polite">Step {replay.step} of {replay.of} · {int(replay.words)} words<span className="replay-bar" aria-hidden="true"><span style={{ width: `${(replay.step / replay.of) * 100}%` }} /></span></p>}
-      <p className="xs" style={{ fontWeight: 600 }} aria-live="polite">
+      <p className="xs" style={{ fontWeight: 700 }} aria-live="polite">
         {int(res.n_words)} words read
         {reach ? <> · the paper's model was right {pct(reach.accuracy)} of the time on test articles cut to {reach.words} words</> : <> · under {res.snippet_length[0]?.words ?? 10} words the paper measured nothing</>}
       </p>

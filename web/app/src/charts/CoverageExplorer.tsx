@@ -1,5 +1,5 @@
 /* Coverage curve you can drag along: x = the N most frequent words (log scale), y = share of all running
-   words they cover. Clean words are the finding (blue), raw whitespace tokens context (grey, dashed).
+   words they cover. Clean words are the finding (marigold), raw whitespace tokens context (grey, dashed).
    Pointer drag, touch, and a keyboard slider (arrows, Page Up/Down, Home/End) all move the same cursor. */
 import { useRef } from "react";
 import { useWidth } from "./useWidth";
