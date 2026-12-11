@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Option 5 · Shirorekha</title>
+<style>
+[[fonts]]
+:root{--page:#fbfbfa;--ink:#16181d;--ink2:#41454e;--ink3:#686d77;--gold:#f2a900;--goldbg:#fdf0c9;--grey:#a3a8b1;--rule:#e2e3e5;--bar:10px}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font-family:"Yantra",system-ui,sans-serif;font-size:17px;line-height:1.6}
+.top{max-width:1220px;margin:0 auto;padding:18px 32px 0;display:flex;align-items:flex-start;gap:28px}
+.top .brand{border-top:6px solid var(--ink);padding-top:4px;font-family:"Rozha",serif;font-size:24px;line-height:1.35}.top .brand small{display:block;font-family:"Yantra";font-size:14px;color:var(--ink3)}
+nav{margin-left:auto;display:flex;gap:4px;padding-top:6px}nav a{color:var(--ink);text-decoration:none;padding:4px 12px;border-top:4px solid transparent;font-weight:500}
+nav a.on{border-top-color:var(--gold);font-weight:700}
+.hero{max-width:1220px;margin:28px auto 0;padding:0 32px}
+.hang{border-top:var(--bar) solid var(--ink)}
+.big{font-family:"Rozha",serif;font-size:clamp(84px,14vw,210px);line-height:1.12;margin:-.33em 0 0;letter-spacing:0}
+.aks{display:flex;flex-wrap:wrap;gap:0;margin-top:6px;border-top:2px solid var(--ink)}
+.ak{display:flex;flex-direction:column;align-items:flex-start;padding:10px 26px 0 0;margin-right:22px;border-right:2px solid var(--gold)}
+.ak:last-child{border-right:0}.ak b{font-family:"Rozha",serif;font-weight:400;font-size:46px;line-height:1.35}.ak small{font-size:13px;color:var(--ink3)}
+.intro{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px;margin-top:34px;align-items:start}
+.intro h1{margin:0;font-family:"Rozha",serif;font-weight:400;font-size:40px;line-height:1.3}
+.intro p{font-size:20px;color:var(--ink2);margin:10px 0 0;max-width:34em}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}.btn{display:inline-block;padding:10px 18px;font-weight:700;text-decoration:none;color:var(--ink);border:2px solid var(--ink)}
+.btn.p{background:var(--ink);color:var(--page)}
+.anatomy{font-size:15px;color:var(--ink2);border-top:2px solid var(--ink);padding-top:8px}
+.anatomy b{font-family:"Rozha",serif;font-weight:400;font-size:30px;color:var(--ink);display:block;line-height:1.3}
+main{max-width:1220px;margin:0 auto;padding:10px 32px 80px}
+.sec{margin-top:70px}
+.sec>h2{margin:0;border-top:var(--bar) solid var(--ink);font-family:"Rozha",serif;font-weight:400;font-size:34px;line-height:1.35;padding-top:2px}
+.sec>p.cap{margin:4px 0 22px;color:var(--ink2);max-width:60ch}
+.figs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+.figs div{border-top:4px solid var(--ink);padding-top:2px}.figs div.f{border-top-color:var(--gold)}
+.figs b{display:block;font-family:"Rozha",serif;font-weight:400;font-size:44px;line-height:1.2}.figs span{font-size:15px;color:var(--ink2);line-height:1.4;display:block}.figs small{color:var(--ink3);font-weight:500}
+.wf{display:grid;gap:4px}.wf-row{display:grid;grid-template-columns:15rem 1fr;gap:16px;align-items:center}
+.wf-l b{display:block;font-weight:700;font-size:15px;line-height:1.3}.wf-l small{font-size:13px;color:var(--ink3)}
+.wf-t{position:relative;height:30px}
+.wf-t i{position:absolute;top:0;height:16px;left:calc((100% - 8rem)*var(--a));width:max(2px,calc((100% - 8rem)*(var(--b) - var(--a))));background:var(--grey)}
+.k-total .wf-t i{background:var(--ink);height:8px}.k-find .wf-t i{background:var(--gold);height:22px}
+.wf-t em{position:absolute;top:-3px;left:calc((100% - 8rem)*var(--b) + 10px);font-style:normal;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.lens{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:36px;align-items:start}
+.reading{font-size:22px;line-height:2.15}
+mark{background:none;color:inherit}
+.m-nukta,.m-precomposed{background:#d9efed;box-shadow:inset 0 -3px 0 #0b6f6a}.m-chandrabindu,.m-nasal_cluster{background:var(--goldbg);box-shadow:inset 0 -3px 0 #b07a00}
+.m-invisible{background:#f4dced;box-shadow:inset 0 -3px 0 #a0207d}.m-fullstop,.m-pipe{background:#f9dadc;color:#b3202b;font-weight:700}.m-danda{background:#e5e8ee}
+.zw{font-size:11px;color:#a0207d;border:1px solid #a0207d;padding:0 3px;vertical-align:.6em}
+.verdict{border-top:var(--bar) solid var(--gold)}
+.verdict .who{font-family:"Rozha",serif;font-size:64px;line-height:1.25}.verdict .en{font-weight:700;font-size:20px}
+.verdict dl{display:grid;grid-template-columns:auto auto;justify-content:space-between;margin:14px 0 0;border-top:2px solid var(--ink);padding-top:8px;gap:4px 16px}.verdict dt{color:var(--ink3)}.verdict dd{margin:0;font-weight:700;text-align:right}
+.tt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.tt th,.tt td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--rule)}.tt thead th{font-size:13px;color:var(--ink3);border-bottom:2px solid var(--ink)}
+.tt .n{text-align:right}.tt tbody th{font-weight:700}.tt th small{display:block;font-weight:400;color:var(--ink3);font-size:13px}.tt .tot th,.tt .tot td{border-top:4px solid var(--ink);font-weight:700}
+footer{max-width:1220px;margin:0 auto 40px;padding:0 32px;color:var(--ink3);font-size:14px}
+@media(max-width:900px){nav{display:none}.intro,.lens{grid-template-columns:1fr}.figs{grid-template-columns:1fr 1fr}.wf-row{grid-template-columns:1fr}.ak{padding-right:14px;margin-right:12px}.ak b{font-size:34px}.top,.hero,main{padding-left:18px;padding-right:18px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand" lang="hi">हिन्दी कॉर्पस टूलकिट<small>Hindi Corpus Toolkit</small></div>
+<nav><a class="on" href="#">Overview</a><a href="#">Phase 1: the corpus</a><a href="#">Phase 2: the finding</a><a href="#">Methods</a></nav></header>
+<section class="hero">
+ <div class="hang"><p class="big" lang="hi">न्यूज़रूम</p></div>
+ [[hero_aks]]
+ <div class="intro">
+  <div><h1>Reading the newsroom, not the news</h1>
+  <p>Phase 1 builds and measures a Hindi corpus of [[clean_m]] words, counting what a reader sees, not what a computer stores. Phase 2 finds that a newsroom’s spelling names it [[fp]] of the time.</p>
+  <div class="btns"><a class="btn p" href="#">Start with the corpus</a><a class="btn" href="#">Open the Orthography lens</a></div></div>
+  <div class="anatomy"><b>[[aks_n]] aksharas, [[aks_cp]] code points</b>A reader sees न्यूज़रूम as [[aks_n]] syllables hanging from one line; a computer stores [[aks_cp]] characters. Every count in this toolkit is made on whole aksharas, so no highlight ever splits one.</div>
+ </div>
+</section>
+<main>
+<section class="sec"><h2>The figures</h2><p class="cap">Three from building the corpus, two from what it revealed.</p>
+<div class="figs"><div><small>Phase 1</small><b>[[clean_m]]</b><span>clean words in the corpus</span></div><div><small>Phase 1</small><b>[[f1]]</b><span>sentence splitter F1</span></div><div><small>Phase 1</small><b>[[cov90]]</b><span>words cover 90% of the text</span></div><div class="f"><small>Phase 2</small><b>[[fp]]</b><span>publisher from spelling alone</span></div><div class="f"><small>Phase 2</small><b>[[ortho_probe]]</b><span>fake news from orthography only</span></div></div></section>
+
+<section class="sec"><h2>From [[raw_m]] raw tokens to [[clean_m]] words</h2><p class="cap">Every raw token accounted for, in the order the build runs. The largest cut: documents scraped twice.</p>
+[[waterfall]]</section>
+
+<section class="sec"><h2>The lens</h2><p class="cap">Spelling habits marked in whole aksharas. Counted across a whole article, they name the publisher.</p>
+<div class="lens"><div class="reading" lang="hi">[[lens_text]]</div>
+<div class="verdict"><div class="who" lang="hi">[[lens_pub_hi]]</div><div class="en">[[lens_pub_en]]</div><dl><dt>model confidence</dt><dd>[[lens_p]]</dd><dt>actual publisher</dt><dd>[[lens_actual]]</dd></dl></div></div></section>
+
+<section class="sec"><h2>The six sources</h2><p class="cap">[[docs]] documents from six public collections.</p>
+[[sources]]</section>
+</main>
+<footer>Option 5 of 5: Shirorekha. Every number is read from the project’s data files.</footer>
+</body></html>

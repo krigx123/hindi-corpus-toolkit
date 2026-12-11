@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Option 1 · Station board</title>
+<style>
+[[fonts]]
+:root{--navy:#13285a;--board:#f5c518;--ink:#121722;--ink2:#3c4454;--ink3:#5d6677;--ground:#eef1f5;--surface:#fff;--rule:#d5dbe4;--blue:#1f4fbf;--grey:#878f9e;
+ --nukta:#0b6f6a;--nuktabg:#d6efec;--nasal:#a34d00;--nasalbg:#fde6d3;--zw:#a0207d;--zwbg:#f7dcf0;--stop:#b3202b;--stopbg:#fbdfe1}
+*{box-sizing:border-box}body{margin:0;font-family:"Anek",system-ui,sans-serif;color:var(--ink);background:var(--ground);line-height:1.6;font-size:17px}
+a{color:var(--blue)}
+.top{background:var(--navy);color:#fff;border-bottom:4px solid var(--board)}
+.top .in{max-width:1240px;margin:0 auto;padding:12px 28px;display:flex;align-items:center;gap:28px}
+.brand{display:flex;flex-direction:column;line-height:1.2}.brand b{font-size:19px;font-weight:650}.brand span{font-size:13px;color:#b9c6e4}
+nav{margin-left:auto;display:flex;gap:6px;font-size:15px}nav a{color:#fff;text-decoration:none;padding:7px 12px;border-radius:4px}nav a.on{background:var(--board);color:#111;font-weight:650}
+.strip{background:var(--surface);border-bottom:1px solid var(--rule)}
+.strip .in{max-width:1240px;margin:0 auto;padding:10px 28px;display:flex;gap:28px;align-items:center}
+.strip ol{display:flex;list-style:none;margin:0;padding:0;flex:1}
+.strip li{flex:1;position:relative;padding-top:24px;font-size:14px;color:var(--ink2)}
+.strip li:before{content:"";position:absolute;left:0;right:0;top:9px;height:4px;background:#7d8696}.strip li:last-child:before{right:auto;width:9px}
+.strip li i{position:absolute;top:2px;left:0;width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid #7d8696}
+.strip li.here i{background:var(--board);border-color:var(--ink)}.strip li.here{color:var(--ink);font-weight:650}
+.strip li small{display:block;font-size:12px;color:var(--ink3);font-weight:400}
+main{max-width:1240px;margin:0 auto;padding:36px 28px 80px}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center}
+.nameboard{background:var(--board);color:#111;padding:28px 34px 24px;border:3px solid #111;box-shadow:inset 0 0 0 6px var(--board),inset 0 0 0 8px #111}
+.nameboard .hi{font-size:64px;font-weight:750;line-height:1.35}
+.nameboard .en{font-size:28px;font-weight:650;line-height:1.2;margin-top:2px}
+.nameboard .sub{display:flex;justify-content:space-between;margin-top:18px;padding-top:12px;border-top:2px solid #111;font-size:15px;font-weight:600}
+.lede{font-size:21px;line-height:1.55;color:var(--ink2);max-width:34ch}
+.lede strong{color:var(--ink)}
+.btns{display:flex;gap:12px;margin-top:22px}.btn{display:inline-block;padding:11px 18px;border-radius:4px;border:1px solid #46526b;text-decoration:none;color:var(--ink);font-weight:600;background:#fff}
+.btn.p{background:var(--navy);color:#fff;border-color:var(--navy)}
+h2{font-size:24px;margin:56px 0 6px;line-height:1.3}h2 small{display:block;font-size:15px;color:var(--ink3);font-weight:500}
+p.cap{color:var(--ink2);max-width:62ch;margin:0 0 18px}
+.depart{width:100%;border-collapse:collapse;background:#0f1d40;color:#fff;font-variant-numeric:tabular-nums}
+.depart th,.depart td{padding:12px 16px;border-bottom:1px solid #2a3c69;text-align:left}
+.depart thead th{font-size:13px;color:#b9c6e4;font-weight:500}
+.depart td.f{font-size:26px;font-weight:700;color:var(--board);text-align:right;white-space:nowrap}
+.depart td.pl{width:6rem}.depart td.pl span{display:inline-block;border:1px solid #b9c6e4;border-radius:3px;padding:0 8px;font-size:13px}
+.depart td .hi{display:block;font-size:13px;color:#b9c6e4}
+.panel{background:#fff;border:1px solid var(--rule);border-radius:4px;padding:22px 26px}
+.wf{display:grid;gap:6px}.wf-row{display:grid;grid-template-columns:15rem 1fr;gap:16px;align-items:center}
+.wf-l b{display:block;font-size:15px;font-weight:600}.wf-l small{font-size:13px;color:var(--ink3)}
+.wf-t{position:relative;height:30px;border-left:1px solid #a9b2c2}
+.wf-t i{position:absolute;top:6px;height:18px;left:calc((100% - 8rem)*var(--a));width:max(2px,calc((100% - 8rem)*(var(--b) - var(--a))));background:var(--grey)}
+.k-total .wf-t i{background:#5d6677}.k-find .wf-t i{background:var(--blue)}.k-total b{font-weight:750}
+.wf-t em{position:absolute;top:4px;left:calc((100% - 8rem)*var(--b) + 8px);font-style:normal;font-weight:650;font-size:14px;font-variant-numeric:tabular-nums}
+.k-find em{color:var(--blue)}
+.lens{display:grid;grid-template-columns:1.6fr 1fr;gap:24px}
+.reading{font-size:21px;line-height:2.05}
+mark{background:none;color:inherit;border-radius:2px;padding:.04em 0}
+.m-nukta,.m-precomposed{background:var(--nuktabg);box-shadow:inset 0 -2px 0 var(--nukta)}.m-chandrabindu,.m-nasal_cluster{background:var(--nasalbg);box-shadow:inset 0 -2px 0 var(--nasal)}
+.m-invisible{background:var(--zwbg);box-shadow:inset 0 -2px 0 var(--zw)}.m-fullstop,.m-pipe{background:var(--stopbg);color:var(--stop);font-weight:700}.m-danda{background:#e0e6f1}
+.zw{font-size:11px;border:1px solid var(--zw);color:var(--zw);border-radius:2px;padding:0 3px;vertical-align:.6em;margin:0 1px}
+.plate{background:var(--board);border:2px solid #111;box-shadow:inset 0 0 0 3px var(--board),inset 0 0 0 4px rgba(17,17,17,.55);padding:16px 20px;color:#111}
+.plate .hi{font-size:34px;font-weight:750;line-height:1.4}.plate .en{font-weight:650}.plate .row{display:flex;justify-content:space-between;border-top:1px solid #111;margin-top:10px;padding-top:6px;font-size:15px}
+.tt{width:100%;border-collapse:collapse;background:#fff;font-size:15px;font-variant-numeric:tabular-nums}
+.tt th,.tt td{padding:10px 14px;border-bottom:1px solid var(--rule);text-align:left}.tt thead th{background:#e6eaf0;font-size:13px;color:var(--ink2)}
+.tt .n{text-align:right}.tt th small{display:block;font-weight:400;color:var(--ink3);font-size:13px}.tt .tot th,.tt .tot td{font-weight:700;border-top:2px solid #46526b}
+footer{max-width:1240px;margin:0 auto;padding:20px 28px;color:var(--ink3);font-size:14px;border-top:1px solid var(--rule)}
+@media(max-width:900px){.hero,.lens{grid-template-columns:1fr}.nameboard .hi{font-size:44px}nav{display:none}.strip ol{overflow-x:auto}.strip li{min-width:7rem}.strip .in{flex-direction:column;align-items:stretch;gap:8px}.wf-row{grid-template-columns:1fr;gap:2px}main{padding:24px 16px 60px}.top .in,.strip .in{padding-left:16px;padding-right:16px}.depart td.pl{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><div class="brand"><b lang="hi">हिन्दी कॉर्पस टूलकिट</b><span>Hindi Corpus Toolkit</span></div>
+<nav><a class="on" href="#">Overview</a><a href="#">Phase 1</a><a href="#">Phase 2</a><a href="#">Methods and data</a></nav></div></header>
+<div class="strip"><div class="in"><b style="font-size:14px;line-height:1.3"><span lang="hi">पहला चरण</span><br><small style="font-weight:500;color:#5d6677">Phase 1: the corpus</small></b>
+<ol><li class="here"><i></i><small lang="hi">कॉर्पस</small>Corpus</li><li><i></i><small lang="hi">सफ़ाई</small>Cleaning</li><li><i></i><small lang="hi">वाक्य</small>Sentences</li><li><i></i><small lang="hi">शब्द-भंडार</small>Vocabulary</li><li><i></i><small lang="hi">लंबाई</small>Lengths</li><li><i></i><small lang="hi">अपना पाठ</small>Analyze</li></ol></div></div>
+<main>
+<section class="hero">
+ <div class="nameboard"><div class="hi" lang="hi">न्यूज़रूम पढ़ना</div><div class="en">Reading the newsroom</div>
+  <div class="sub"><span>Phase 1 → Phase 2</span><span>six public sources</span></div></div>
+ <div><p class="lede">A Hindi corpus of <strong>[[clean_m]] words</strong>, built and measured. Then the finding: how a newsroom spells Hindi names it <strong>[[fp]]</strong> of the time, and a fake-news benchmark falls to a probe that reads no words (<strong>[[ortho_probe]]</strong>).</p>
+ <div class="btns"><a class="btn p" href="#">Start with the corpus</a><a class="btn" href="#">Open the Orthography lens</a></div></div>
+</section>
+
+<h2>Departures<small>Each station of the project and the number it leaves with</small></h2>
+<table class="depart"><thead><tr><th>Station</th><th>Line</th><th style="text-align:right">Result</th></tr></thead><tbody>
+<tr><td><span class="hi" lang="hi">कॉर्पस</span>Corpus, after cleaning</td><td class="pl"><span>Phase 1</span></td><td class="f">[[clean_m]]</td></tr>
+<tr><td><span class="hi" lang="hi">वाक्य</span>Sentence splitter, F1 against the treebank</td><td class="pl"><span>Phase 1</span></td><td class="f">[[f1]]</td></tr>
+<tr><td><span class="hi" lang="hi">शब्द-भंडार</span>Words that cover 90% of the text</td><td class="pl"><span>Phase 1</span></td><td class="f">[[cov90]]</td></tr>
+<tr><td><span class="hi" lang="hi">वर्तनी की छाप</span>Publisher from spelling alone</td><td class="pl"><span>Phase 2</span></td><td class="f">[[fp]]</td></tr>
+<tr><td><span class="hi" lang="hi">शॉर्टकट जाँच</span>Fake news from orthography only</td><td class="pl"><span>Phase 2</span></td><td class="f">[[ortho_probe]]</td></tr>
+</tbody></table>
+
+<h2>From [[raw_m]] raw tokens to [[clean_m]] words<small>Every token accounted for, in the order the build runs</small></h2>
+<div class="panel">[[waterfall]]</div>
+
+<h2>The lens<small>Spelling conventions marked in place, and the newsroom they point to</small></h2>
+<div class="lens"><div class="panel reading" lang="hi">[[lens_text]]</div>
+<div><div class="plate"><div class="hi" lang="hi">[[lens_pub_hi]]</div><div class="en">[[lens_pub_en]]</div><div class="row"><span>model confidence</span><b>[[lens_p]]</b></div><div class="row"><span>actual publisher</span><b>[[lens_actual]]</b></div></div></div></div>
+
+<h2>The six sources<small>[[docs]] documents</small></h2>
+[[sources]]
+</main>
+<footer>Option 1 of 5: Station board, refined. Every number is read from the project’s data files.</footer>
+</body></html>

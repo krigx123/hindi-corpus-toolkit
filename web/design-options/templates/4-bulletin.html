@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Option 4 · Evening bulletin</title>
+<style>
+[[fonts]]
+:root{--studio:#0b3c5d;--studio2:#072a42;--saffron:#f28c28;--sky:#7fc4e8;--paper:#f2f4f7;--ink:#0e1116;--ink2:#3d4654;--ink3:#626c7c;--red:#c8233a;--grey:#9aa4b2}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Mukta",system-ui,sans-serif;font-size:17px;line-height:1.6}
+.khand{font-family:"Khand",sans-serif}
+.bar{background:var(--studio2);color:#fff}
+.bar .in{max-width:1200px;margin:0 auto;padding:10px 28px;display:flex;align-items:center;gap:24px}
+.bar .logo{font-family:"Khand";font-weight:700;font-size:26px;line-height:1.1}.bar .logo small{display:block;font-family:"Mukta";font-size:13px;font-weight:400;color:var(--sky)}
+nav{margin-left:auto;display:flex;gap:2px;font-family:"Khand";font-weight:600;font-size:18px}nav a{color:#fff;text-decoration:none;padding:6px 14px}
+nav a.on{background:var(--saffron);color:var(--ink)}
+.studio{background:radial-gradient(ellipse at 30% 20%,#14557f 0,var(--studio) 45%,var(--studio2) 100%);color:#fff;overflow:hidden}
+.studio .in{max-width:1200px;margin:0 auto;padding:40px 28px 0}
+.screen{border:10px solid #0a1520;border-radius:28px;background:linear-gradient(180deg,#0f4c76,#0b3c5d);aspect-ratio:16/7.2;position:relative;box-shadow:0 30px 60px -30px #000,inset 0 0 80px rgba(0,0,0,.45);overflow:hidden}
+.screen .title{position:absolute;left:6%;top:12%;right:6%}
+.screen .title .hi{font-family:"Khand";font-weight:700;font-size:72px;line-height:1.1}
+.screen .title .en{font-family:"Khand";font-weight:500;font-size:30px;color:var(--sky);line-height:1.2}
+.thesis{max-width:34em;font-size:20px;line-height:1.55;color:#dbe8f2;margin:18px 0 0}
+.lower{position:absolute;left:0;right:0;bottom:16%;display:flex;align-items:stretch}
+.lower .tag{background:var(--red);font-family:"Khand";font-weight:700;font-size:20px;padding:6px 18px;display:flex;align-items:center}
+.lower .cap{background:var(--saffron);color:var(--ink);font-family:"Khand";font-weight:600;font-size:28px;padding:4px 24px;flex:1;line-height:1.35}
+.lower .cap span{font-family:"Mukta";font-weight:500;font-size:16px;margin-left:12px}
+.ticker{position:absolute;left:0;right:0;bottom:0;height:13%;background:#06192a;display:flex;align-items:center;overflow:hidden;white-space:nowrap;font-family:"Khand";font-weight:600;font-size:22px}
+.ticker .run{display:inline-flex;gap:48px;padding-left:100%;animation:tick 38s linear infinite}
+.ticker b{color:var(--saffron);font-weight:700;margin-left:8px}
+@keyframes tick{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.ticker .run{animation:none;padding-left:24px}}
+.studio .ctas{display:flex;gap:12px;padding:26px 0 34px}
+.btn{display:inline-block;padding:9px 18px;font-family:"Khand";font-weight:600;font-size:19px;text-decoration:none;color:#fff;border:2px solid #fff}
+.btn.p{background:var(--saffron);border-color:var(--saffron);color:var(--ink)}
+main{max-width:1200px;margin:0 auto;padding:10px 28px 70px}
+.seg{margin-top:56px}
+.seg-h{display:flex;align-items:stretch;margin-bottom:16px}
+.seg-h .time{background:var(--studio);color:#fff;font-family:"Khand";font-weight:600;font-size:20px;padding:4px 14px;display:flex;align-items:center}
+.seg-h h2{margin:0;background:#fff;border:2px solid var(--studio);border-left:0;font-family:"Khand";font-weight:700;font-size:28px;padding:0 18px;line-height:1.5;flex:1}
+.seg-h h2 small{font-family:"Mukta";font-weight:400;font-size:15px;color:var(--ink3);margin-left:12px}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:var(--studio)}
+.board div{background:#fff;padding:14px 16px}.board b{display:block;font-family:"Khand";font-weight:700;font-size:40px;line-height:1.1;color:var(--studio)}
+.board div.f b{color:var(--red)}.board span{font-size:14px;color:var(--ink2);line-height:1.35;display:block}.board small{font-family:"Khand";font-weight:600;color:var(--ink3);font-size:15px}
+.panel{background:#fff;border:2px solid var(--studio);padding:20px 22px}
+.wf{display:grid;gap:4px}.wf-row{display:grid;grid-template-columns:14rem 1fr;gap:16px;align-items:center}
+.wf-l b{display:block;font-family:"Khand";font-weight:600;font-size:18px;line-height:1.2}.wf-l small{font-size:13px;color:var(--ink3)}
+.wf-t{position:relative;height:32px}
+.wf-t i{position:absolute;top:7px;height:18px;left:calc((100% - 8rem)*var(--a));width:max(3px,calc((100% - 8rem)*(var(--b) - var(--a))));background:var(--grey)}
+.k-total .wf-t i{background:var(--studio)}.k-find .wf-t i{background:var(--red)}
+.wf-t em{position:absolute;top:2px;left:calc((100% - 8rem)*var(--b) + 10px);font-style:normal;font-family:"Khand";font-weight:600;font-size:19px}
+.k-find em{color:var(--red)}
+.lens{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+.reading{font-size:21px;line-height:2.05}
+mark{background:none;color:inherit}
+.m-nukta,.m-precomposed{background:#d1eef0;box-shadow:inset 0 -3px 0 #0b7c80}.m-chandrabindu,.m-nasal_cluster{background:#fde3c6;box-shadow:inset 0 -3px 0 #c06600}
+.m-invisible{background:#f6d7ec;box-shadow:inset 0 -3px 0 #a0207d}.m-fullstop,.m-pipe{background:#f9d3d8;color:var(--red);font-weight:700}.m-danda{background:#dfe5ef}
+.zw{font-size:11px;color:#a0207d;border:1px solid #a0207d;padding:0 3px;vertical-align:.6em}
+.result{background:var(--studio);color:#fff}
+.result .head{background:var(--red);font-family:"Khand";font-weight:700;font-size:20px;padding:4px 16px}
+.result .who{padding:14px 18px 4px;font-family:"Khand";font-weight:700;font-size:48px;line-height:1.15}.result .en{padding:0 18px;color:var(--sky);font-family:"Khand";font-size:22px}
+.result .p{display:flex;justify-content:space-between;align-items:baseline;margin:12px 18px 0;padding:10px 0 14px;border-top:1px solid #2e6d96;font-size:15px}.result .p b{font-family:"Khand";font-size:34px;color:var(--saffron)}
+.tt{width:100%;border-collapse:collapse;background:#fff;border:2px solid var(--studio);font-variant-numeric:tabular-nums}
+.tt th,.tt td{padding:9px 14px;text-align:left;border-bottom:1px solid #dde3ea}.tt thead th{background:var(--studio);color:#fff;font-family:"Khand";font-weight:600;font-size:17px}
+.tt .n{text-align:right}.tt tbody th{font-weight:600}.tt th small{display:block;font-weight:400;color:var(--ink3);font-size:13px}.tt td.n{font-family:"Khand";font-weight:600;font-size:19px}
+.tt .tot th,.tt .tot td{background:#e6edf4;font-weight:700}
+footer{max-width:1200px;margin:0 auto;padding:0 28px 40px;color:var(--ink3);font-size:14px}
+@media(max-width:900px){nav{display:none}.screen{aspect-ratio:auto;min-height:420px}.screen .title .hi{font-size:44px}.screen .title .en{font-size:22px}.lower .cap{font-size:20px}.board{grid-template-columns:1fr 1fr}.lens{grid-template-columns:1fr}.wf-row{grid-template-columns:1fr}main,.studio .in,.bar .in{padding-left:16px;padding-right:16px}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="in"><div class="logo" lang="hi">हिन्दी कॉर्पस टूलकिट<small>Hindi Corpus Toolkit</small></div>
+<nav><a class="on" href="#">Overview</a><a href="#">Phase 1: the corpus</a><a href="#">Phase 2: the finding</a><a href="#">Methods</a></nav></div></div>
+<section class="studio"><div class="in">
+<div class="screen" role="img" aria-label="Title card: reading the newsroom, not the news">
+ <div class="title"><div class="hi" lang="hi">ख़बर नहीं, न्यूज़रूम पढ़ना</div><div class="en">Reading the newsroom, not the news</div>
+ <p class="thesis">Phase 1 builds and measures a Hindi corpus of [[clean_m]] words. Phase 2 finds the newsroom in its spelling, and a fake-news benchmark that can be passed without reading.</p></div>
+ <div class="lower"><div class="tag">Finding</div><div class="cap"><span lang="hi">वर्तनी से प्रकाशक की पहचान</span> [[fp]]<span>publisher named from spelling alone</span></div></div>
+ <div class="ticker" aria-hidden="true"><div class="run"><span>Corpus<b>[[clean_m]] words</b></span><span>Sentence splitter F1<b>[[f1]]</b></span><span>Words for 90% coverage<b>[[cov90]]</b></span><span>Fake news, orthography only<b>[[ortho_probe]]</b></span><span>Real BBC Social stories flagged fake<b>[[social]]</b></span></div></div>
+</div>
+<div class="ctas"><a class="btn p" href="#">Start with the corpus</a><a class="btn" href="#">Open the Orthography lens</a></div>
+</div></section>
+<main>
+<section class="seg"><div class="seg-h"><span class="time">Headlines</span><h2>Tonight’s figures<small>three from Phase 1, two from Phase 2</small></h2></div>
+<div class="board"><div><small>Phase 1</small><b>[[clean_m]]</b><span>clean words in the corpus</span></div><div><small>Phase 1</small><b>[[f1]]</b><span>sentence splitter F1</span></div><div><small>Phase 1</small><b>[[cov90]]</b><span>words cover 90% of the text</span></div><div class="f"><small>Phase 2</small><b>[[fp]]</b><span>publisher from spelling alone</span></div><div class="f"><small>Phase 2</small><b>[[ortho_probe]]</b><span>fake news from orthography only</span></div></div></section>
+
+<section class="seg"><div class="seg-h"><span class="time">Report 1</span><h2>From [[raw_m]] raw tokens to [[clean_m]] words<small>the largest cut: documents scraped twice</small></h2></div>
+<div class="panel">[[waterfall]]</div></section>
+
+<section class="seg"><div class="seg-h"><span class="time">Report 2</span><h2>The lens<small>spelling habits marked in place</small></h2></div>
+<div class="lens"><div class="panel reading" lang="hi">[[lens_text]]</div>
+<div class="result"><div class="head">Result</div><div class="who" lang="hi">[[lens_pub_hi]]</div><div class="en">[[lens_pub_en]]</div><div class="p"><span>model confidence</span><b>[[lens_p]]</b></div><div class="p" style="margin-top:0"><span>actual publisher</span><span>[[lens_actual]]</span></div></div></div></section>
+
+<section class="seg"><div class="seg-h"><span class="time">Sources</span><h2>The six sources<small>[[docs]] documents</small></h2></div>
+[[sources]]</section>
+</main>
+<footer>Option 4 of 5: Evening bulletin, after 1980s Indian television news graphics. Every number is read from the project’s data files.</footer>
+</body></html>

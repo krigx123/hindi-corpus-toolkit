@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Option 3 · Bahi-khata ledger</title>
+<style>
+[[fonts]]
+:root{--cloth:#8e1b22;--cloth2:#6f1218;--gold:#c9a24a;--paper:#eef3ec;--rule:#c9dbd4;--margin:#c4363b;--ink:#22306b;--ink2:#4a5482;--ink3:#6c7399;--debit:#a3242a;--line:2.1rem}
+*{box-sizing:border-box}body{margin:0;background:#dfe6dd;color:var(--ink);font-family:"Mukta",system-ui,sans-serif;font-size:17px;line-height:1.6}
+.cover{background:var(--cloth);color:#fbf3e4;border-bottom:6px solid var(--cloth2);position:relative}
+.cover:after{content:"";position:absolute;left:0;right:0;bottom:10px;border-bottom:2px dashed var(--gold)}
+.cover .in{max-width:1180px;margin:0 auto;padding:16px 32px 26px;display:flex;align-items:center;gap:28px}
+.cover .title{font-family:"Martel",serif;font-weight:800;font-size:26px;line-height:1.3}.cover .title small{display:block;font-family:"Mukta";font-weight:500;font-size:14px;color:#f1d9a6}
+nav{margin-left:auto;display:flex;gap:4px}nav a{color:#fbf3e4;text-decoration:none;padding:6px 12px;font-weight:500;border:1px solid transparent;border-radius:3px}
+nav a.on{border-color:var(--gold);color:#fff;background:var(--cloth2)}
+.book{max-width:1180px;margin:28px auto 60px;background:var(--paper);
+ background-image:linear-gradient(90deg,transparent 7.4rem,var(--margin) 7.4rem,var(--margin) 7.5rem,transparent 7.5rem,transparent 7.75rem,var(--margin) 7.75rem,var(--margin) 7.85rem,transparent 7.85rem),repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--line) - 1px),var(--rule) calc(var(--line) - 1px),var(--rule) var(--line));
+ padding:var(--line) 40px calc(var(--line)*2) 9.5rem;box-shadow:0 22px 40px -30px rgba(34,48,107,.5);line-height:var(--line);position:relative}
+.folio{position:absolute;left:18px;width:6.4rem;text-align:right;font-family:"Martel",serif;color:var(--margin);font-size:14px}
+h1{font-family:"Martel",serif;font-weight:800;font-size:44px;line-height:calc(var(--line)*1.5);margin:0 0 var(--line)}h1 .hi{display:block;font-size:34px;color:var(--ink2)}
+.lede{max-width:40em;font-size:20px;color:var(--ink2);margin:0 0 var(--line)}
+.btns a{display:inline-block;margin-right:12px;padding:0 16px;line-height:calc(var(--line) - 4px);border:1.5px solid var(--ink);text-decoration:none;color:var(--ink);font-weight:600;border-radius:2px}
+.btns a.p{background:var(--ink);color:var(--paper)}
+h2{font-family:"Martel",serif;font-weight:800;font-size:28px;line-height:calc(var(--line)*1.5);margin:calc(var(--line)*2) 0 0}
+.cap{margin:0 0 var(--line);color:var(--ink2);max-width:62ch}
+.acct{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.acct td,.acct th{height:var(--line);padding:0 10px;border-bottom:1px solid transparent;text-align:left;font-weight:400}
+.acct .amt{text-align:right;font-family:"Martel",serif;font-weight:700;font-size:20px;border-left:1px solid var(--margin);width:12rem}
+.acct .hi{font-family:"Martel";color:var(--ink2);width:12rem}
+.acct .ph{color:var(--ink3);font-size:14px;width:8rem}
+.wf{display:grid}.wf-row{display:grid;grid-template-columns:15rem 1fr;gap:18px;align-items:center;min-height:var(--line)}
+.wf-l{line-height:1.25}.wf-l b{font-weight:600;font-size:15px}.wf-l small{display:block;font-size:12.5px;color:var(--ink3)}
+.wf-t{position:relative;height:var(--line)}
+.wf-t i{position:absolute;top:calc(var(--line)/2 - 6px);height:12px;left:calc((100% - 9rem)*var(--a));width:max(2px,calc((100% - 9rem)*(var(--b) - var(--a))));background:#a9b6c9}
+.k-total .wf-t i{background:var(--ink)}.k-find .wf-t i{background:var(--debit)}
+.k-step b,.k-find b{color:var(--debit)}.k-total b{font-family:"Martel";font-weight:800}
+.wf-t em{position:absolute;top:0;left:calc((100% - 9rem)*var(--b) + 10px);font-style:normal;font-family:"Martel",serif;font-weight:700;font-size:15px}
+.k-step em,.k-find em{color:var(--debit)}.k-step em:before,.k-find em:before{content:"− "}
+.lens{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:30px;align-items:start}
+.reading{font-size:21px;line-height:var(--line)}
+mark{background:none;color:inherit}
+.m-nukta,.m-precomposed{background:#cfe9e3;box-shadow:inset 0 -2px 0 #0b6f6a}.m-chandrabindu,.m-nasal_cluster{background:#f6dfc8;box-shadow:inset 0 -2px 0 #a34d00}
+.m-invisible{background:#f3d6ea;box-shadow:inset 0 -2px 0 #a0207d}.m-fullstop,.m-pipe{background:#f6d3d5;color:var(--debit);font-weight:700}.m-danda{background:#d9e0f0}
+.zw{font-size:11px;color:#a0207d;border:1px solid #a0207d;border-radius:2px;padding:0 3px;vertical-align:.7em;line-height:1.2}
+.stamp{width:15rem;height:15rem;border-radius:50%;border:5px double var(--debit);color:var(--debit);display:grid;place-items:center;text-align:center;transform:rotate(-8deg);margin:var(--line) auto 0;line-height:1.3;mix-blend-mode:multiply;opacity:.92}
+.stamp .hi{font-family:"Martel";font-weight:800;font-size:38px}.stamp .en{font-weight:700}.stamp .p{font-family:"Martel";font-weight:700;font-size:22px}.stamp small{display:block;font-size:13px}
+.tt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;line-height:1.3}
+.tt th,.tt td{height:calc(var(--line)*1.5);padding:0 10px;text-align:left;font-weight:400}.tt thead th{color:var(--ink3);font-size:13px;height:var(--line)}
+.tt .n{text-align:right;font-family:"Martel";font-weight:700}.tt tbody th{font-weight:600}.tt th small{display:block;color:var(--ink3);font-size:12.5px;font-weight:400}
+.tt .tot th,.tt .tot td{border-top:3px double var(--ink)}
+footer{max-width:1180px;margin:0 auto 40px;padding:0 32px;color:var(--ink3);font-size:14px}
+@media(max-width:900px){.book{padding:var(--line) 16px var(--line) 16px;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--line) - 1px),var(--rule) calc(var(--line) - 1px),var(--rule) var(--line))}.folio{display:none}nav{display:none}h1{font-size:32px}h1 .hi{font-size:26px}.lens{grid-template-columns:1fr}.wf-row{grid-template-columns:1fr}.acct .hi,.acct .ph{display:none}.tt{font-size:14px}}
+</style>
+</head>
+<body>
+<header class="cover"><div class="in"><div class="title" lang="hi">शब्दों का बही-खाता<small>Hindi Corpus Toolkit: an account of every word</small></div>
+<nav><a class="on" href="#">Overview</a><a href="#">Phase 1: the corpus</a><a href="#">Phase 2: the finding</a><a href="#">Methods</a></nav></div></header>
+<main class="book">
+<span class="folio">पृष्ठ १</span>
+<h1><span class="hi" lang="hi">ख़बर नहीं, न्यूज़रूम पढ़ना</span>Reading the newsroom, not the news</h1>
+<p class="lede">Phase 1 keeps an account of a Hindi corpus: what came in, what was struck out, and what remained. Phase 2 audits the newsrooms by their spelling habits.</p>
+<div class="btns"><a class="p" href="#">Start with the corpus</a><a href="#">Open the Orthography lens</a></div>
+
+<h2>The project’s accounts</h2>
+<table class="acct"><tbody>
+<tr><td class="hi" lang="hi">कॉर्पस</td><td>Clean words in the corpus</td><td class="ph">Phase 1</td><td class="amt">[[clean_m]]</td></tr>
+<tr><td class="hi" lang="hi">वाक्य</td><td>Sentence splitter, F1 against the treebank</td><td class="ph">Phase 1</td><td class="amt">[[f1]]</td></tr>
+<tr><td class="hi" lang="hi">शब्द-भंडार</td><td>Words that cover 90% of the text</td><td class="ph">Phase 1</td><td class="amt">[[cov90]]</td></tr>
+<tr><td class="hi" lang="hi">वर्तनी की छाप</td><td>Publisher from spelling alone</td><td class="ph">Phase 2</td><td class="amt">[[fp]]</td></tr>
+<tr><td class="hi" lang="hi">शॉर्टकट जाँच</td><td>Fake news from orthography only</td><td class="ph">Phase 2</td><td class="amt">[[ortho_probe]]</td></tr>
+</tbody></table>
+
+<h2>From [[raw_m]] raw tokens to [[clean_m]] words</h2>
+<p class="cap">Opening balance, every deduction in the order the build makes it, closing balance. The largest entry: documents scraped twice.</p>
+[[waterfall]]
+
+<h2>The lens</h2>
+<p class="cap">Each newsroom’s spelling habits, marked on the page. Counted across a whole article, they name the publisher.</p>
+<div class="lens"><div class="reading" lang="hi">[[lens_text]]</div>
+<div class="stamp" role="img" aria-label="Predicted publisher [[lens_pub_en]], [[lens_p]]"><div><div class="hi" lang="hi">[[lens_pub_hi]]</div><div class="en">[[lens_pub_en]]</div><div class="p">[[lens_p]]</div><small>actual: [[lens_actual]]</small></div></div></div>
+
+<h2>The six sources</h2>
+<p class="cap">[[docs]] documents entered from six public collections.</p>
+[[sources]]
+</main>
+<footer>Option 3 of 5: Bahi-khata ledger. Every number is read from the project’s data files.</footer>
+</body></html>
