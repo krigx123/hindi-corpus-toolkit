@@ -1,7 +1,8 @@
 """FastAPI backend for the Hindi Corpus Toolkit web app.
 
 It wraps the existing code and never reimplements it:
-  - Phase 1: hindi_corpus.analyze_text, hindi_corpus.export
+  - Phase 1: hindi_corpus.analyze_text, hindi_corpus.export, and (phase1.py) clean_steps,
+    segment_explained, split_aksharas, variants, with the corpus snapshot in web/api/data
   - Phase 2: phase2/scripts/ortho.py (features, normalize_orthography, mask_publisher) and the models
     saved by phase2/scripts/16_export_models.py
 
@@ -29,6 +30,7 @@ from hindi_corpus import analyze_text, clean_paragraph, is_mostly_hindi, words
 from hindi_corpus.export import export_files, report_dict, zip_bytes
 from hindi_corpus.normalize import normalise_chars
 from orthography import FEATURE_LABELS, cluster_diff, mark_counts, segments
+import phase1
 from ortho import FEATURE_GROUPS, FEATURES, features, mask_publisher, normalize_orthography
 
 log = logging.getLogger("hct")
@@ -91,11 +93,13 @@ def _load_results():
 async def lifespan(_app):
     _load_results()
     _load_models()
+    phase1.load()
     yield
 
 
 app = FastAPI(title="Hindi Corpus Toolkit API", version="1.0", lifespan=lifespan)
 app.add_middleware(GZipMiddleware, minimum_size=2000)
+app.include_router(phase1.router)
 
 
 # ---------------------------------------------------------------- helpers
