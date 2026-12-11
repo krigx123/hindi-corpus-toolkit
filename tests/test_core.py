@@ -89,3 +89,71 @@ def test_analyze_text_end_to_end():
 def test_presegmented():
     r = analyze_text("एक वाक्य बिना विराम\nदूसरा वाक्य", presegmented=True)
     assert r.sentences == ["एक वाक्य बिना विराम", "दूसरा वाक्य"]
+
+
+def test_canonical_nasal_rule_only_before_stops():
+    # nasal cluster -> anusvara only before a stop consonant (क-भ), as in phase2 ortho.py
+    assert canonical("सम्बन्ध") == canonical("संबंध")
+    assert canonical("उन्होंने") == "उन्होंने"      # न् before ह: left alone
+    assert canonical("जन्म") == "जन्म"              # न् before म: left alone
+    assert canonical("अन्य") == "अन्य"              # न् before य: left alone
+    assert canonical("उन्होंने") != canonical("उंहोंने")
+
+
+def test_canonical_ye_rule_needs_a_preceding_letter():
+    assert canonical("गये") == canonical("गए")
+    assert canonical("लिये") == canonical("लिए")
+    assert canonical("गयें") == canonical("गएं")
+    assert canonical("ये") == "ये"                  # the word ये ('these') is never merged with ए
+    assert canonical("ये") != canonical("ए")
+
+
+def test_variant_groups_do_not_merge_ye_and_e():
+    import collections
+    from hindi_corpus.variants import variant_groups
+    groups = variant_groups(collections.Counter({"ये": 50, "ए": 20, "गये": 5, "गए": 9, "उन्होंने": 7, "उंहोंने": 1}))
+    flat = [sorted(w for w, _ in g) for g in groups]
+    assert sorted(["गए", "गये"]) in flat
+    assert not any("ये" in g and "ए" in g for g in flat)
+    assert not any("उन्होंने" in g for g in flat)
+
+
+TRICKY = [
+    "डॉ. राम ने कहा कि वह कल आएंगे। फिर वे चले गए.",
+    "एस. के. सिंह ने 3.5 करोड़ रुपये दिए। क्या यह सही है?",
+    'उन्होंने कहा, "हम जीतेंगे!" और सभा समाप्त हुई।',
+    "यह बात... फिर कभी। ठीक है | आगे बढ़ते हैं",
+    "प्रधानमंत्री आज दिल्ली में बैठक करेंगे",
+    "Dr. Singh और U.S. के अधिकारी 2.5 घंटे बात करते रहे। अंत में समझौता हुआ!",
+    "डॉ. एस. के. सिंह ने 3.5 करोड़ दिए।",
+]
+
+
+def test_segment_explained_matches_reference_segmenter():
+    import pathlib
+    from hindi_corpus import clean_paragraph
+    from hindi_corpus.segment import segment_explained
+    import segment_reference as ref
+    paras = list(TRICKY)
+    for f in pathlib.Path(__file__).resolve().parent.parent.joinpath("data").glob("*.txt"):
+        paras += [clean_paragraph(l) for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]
+    assert len(paras) > 100
+    for p in paras:
+        new_sents, decisions = segment_explained(p)
+        assert new_sents == ref.segment(p) == segment(p)
+        # every boundary decision sits on a real token of the paragraph
+        for d in decisions:
+            assert p[d["start"]:d["end"]] == d["token"]
+        assert sum(d["boundary"] for d in decisions) in (len(new_sents), len(new_sents) - 1)
+
+
+def test_segment_explained_reasons():
+    from hindi_corpus.segment import segment_explained
+    _, ds = segment_explained("डॉ. राम और Dr. Singh ने 3.5 करोड़ दिए... फिर? हाँ!")
+    rules = {d["token"]: (d["boundary"], d["rule"]) for d in ds}
+    assert rules["डॉ."] == (False, "abbreviation")
+    assert rules["Dr."] == (False, "latin_abbreviation")
+    assert rules["दिए..."] == (False, "ellipsis")
+    assert rules["फिर?"] == (True, "question")
+    assert rules["हाँ!"] == (True, "exclamation")
+    assert rules["3.5"] == (False, None)

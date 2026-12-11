@@ -6,13 +6,30 @@ import collections
 import re
 
 
+#: stop consonants (क-भ); a nasal before one of these may be written as anusvara
+STOPS = "कखगघचछजझटठडढतथदधपफबभ"
+_AFTER = "क-ह\u093e-\u094c"   # a consonant or a dependent vowel sign
+
+
 def canonical(w: str) -> str:
+    """One spelling for words that differ only in nukta, chandrabindu/anusvara, nasal cluster/anusvara
+    or य-श्रुति.
+
+    >>> canonical("हिन्दी") == canonical("हिंदी"), canonical("उन्होंने"), canonical("जन्म")
+    (True, 'उन्होंने', 'जन्म')
+    >>> canonical("गये") == canonical("गए"), canonical("ये") == canonical("ए")
+    (True, False)
+    """
     w = w.replace("़", "")                               # nukta: ज़िंदगी ~ जिंदगी
     w = w.replace("ँ", "ं")                         # chandrabindu -> anusvara: पहुँच ~ पहुंच
-    w = re.sub("[ङञणनम]्(?=[क-ह])", "ं", w)        # हिन्दी ~ हिंदी
+    # nasal consonant + virama -> anusvara only before a stop (क-भ): हिन्दी ~ हिंदी, सम्बन्ध ~ संबंध,
+    # but not before ह, न, म, य ...: उन्होंने, जन्म, अन्य keep their spelling (same rule as phase2 ortho.py)
+    w = re.sub("[ङञणनम]्(?=[" + STOPS + "])", "ं", w)
     w = w.replace("यी", "ई")                                  # गयी ~ गई
-    w = re.sub("ये$", "ए", w)                                 # गये ~ गए (also merges ये/ए: upper bound)
-    w = re.sub("यें$", "एं", w)
+    # final ये/यें -> ए/एं only after a consonant or vowel sign (गये ~ गए, लिये ~ लिए);
+    # the word ये ('these') itself is never merged with ए
+    w = re.sub("(?<=[" + _AFTER + "])ये$", "ए", w)
+    w = re.sub("(?<=[" + _AFTER + "])यें$", "एं", w)
     w = w.replace("ॅ", "ॉ")
     return w
 

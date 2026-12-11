@@ -23,5 +23,5 @@ hindi-corpus = "hindi_corpus.cli:main"
 where = ["src"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "src/hindi_corpus/tokenize.py"]
+testpaths = ["tests", "src/hindi_corpus/tokenize.py", "src/hindi_corpus/variants.py", "src/hindi_corpus/segment.py"]
 addopts = "--doctest-modules"
