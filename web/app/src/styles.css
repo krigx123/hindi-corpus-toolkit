@@ -28,7 +28,7 @@
   --board-edge: #d9a800;
   --finding: #1f4fbf;
   --finding-tint: #e3ebfb;
-  --context: #a3abb8;
+  --context: #8d96a5;
   --context-strong: #7d8696;
   --ok: #1d7a4b;
   --warn: #8a5a00;
@@ -50,7 +50,7 @@
   --shadow: 0 1px 2px rgba(18, 23, 34, 0.08), 0 4px 12px rgba(18, 23, 34, 0.06);
 
   /* type: fixed rem scale, ratio ~1.2 */
-  --t-xs: 0.8125rem;
+  --t-xs: 0.875rem;
   --t-sm: 0.9375rem;
   --t-md: 1rem;
   --t-lg: 1.1875rem;
@@ -79,7 +79,7 @@
   --on-navy-2: #b9c6e4;
   --finding: #8db0ff;
   --finding-tint: #1d2c50;
-  --context: #56617a;
+  --context: #6b7791;
   --context-strong: #7a869d;
   --ok: #5fc48f;
   --warn: #e0b04f;
@@ -339,7 +339,7 @@ table.timetable button.sort:focus-visible { outline: 3px solid var(--focus); out
 .tag-hidden { display: inline-block; font-size: max(11px, 0.55em); line-height: 1.2; vertical-align: 0.6em; margin: 0 0.1em; padding: 0 0.3em;
   border: 1px solid var(--c-invisible); color: var(--c-invisible); border-radius: 2px; font-weight: 650; font-family: var(--font); }
 
-.diff-del { text-decoration: line-through; text-decoration-color: var(--c-stop); text-decoration-thickness: 2px; color: var(--ink-3);
+.diff-del { text-decoration: line-through; text-decoration-color: var(--c-stop); text-decoration-thickness: 1.5px; color: var(--ink-3);
   background: var(--c-stop-bg); border-radius: 2px; }
 .diff-ins { background: var(--finding-tint); box-shadow: inset 0 -2px 0 var(--finding); border-radius: 2px; }
 
