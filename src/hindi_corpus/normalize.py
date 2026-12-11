@@ -55,7 +55,7 @@ def _quotes_dashes(s):
 
 
 def _spaces(s):
-    n = len(re.findall(r"[^ \S]|[  -   　]", s))   # anything but a plain space inside the space class
+    n = sum(len(m) for m in _SPACES.findall(s))   # every character matched is a non-plain space (NBSP, thin, tab ...)
     return _SPACES.sub(" ", s), n
 
 

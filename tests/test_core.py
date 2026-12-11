@@ -188,3 +188,12 @@ def test_split_aksharas_matches_aksharas_count():
         parts = split_aksharas(w)
         assert "".join(parts) == w
         assert len(parts) == aksharas(w)
+
+
+def test_clean_step_counts():
+    from hindi_corpus.normalize import clean_steps
+    _, steps = clean_steps("क ख ग घ‍ “उ” — अंत…")
+    c = {s["key"]: s["changes"] for s in steps}
+    assert c["spaces"] == 2           # one NBSP, one thin space; plain spaces are not counted
+    assert c["invisible"] == 1
+    assert c["quotes_dashes"] == 4    # two curly quotes, an em dash, an ellipsis

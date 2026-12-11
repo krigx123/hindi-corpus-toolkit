@@ -28,19 +28,21 @@ export function MarkedText({ segments, spotlight }: { segments: Segment[]; spotl
   );
 }
 
-export function DiffText({ ops }: { ops: DiffOp[] }) {
+/** Akshara-level diff. Deleted or inserted whitespace that would be invisible gets a "space" tag. */
+export function DiffText({ ops, by = "normalisation" }: { ops: DiffOp[]; by?: string }) {
+  const space = (t: string) => /^[ \t]+$/.test(t);
   return (
     <>
       {ops.map((o, i) => {
         if (o.op === "equal") return <span key={i}>{o.text}</span>;
         if (o.op === "delete") {
           return (
-            <del key={i} className="diff-del" title="Removed by normalisation">
-              {o.text}<Hidden names={o.hidden} />
+            <del key={i} className="diff-del" title={`Removed by ${by}`}>
+              {o.text}{o.hidden?.length ? <Hidden names={o.hidden} /> : space(o.text) ? <Hidden names={["space"]} /> : null}
             </del>
           );
         }
-        return <ins key={i} className="diff-ins" title="Written by normalisation">{o.text}</ins>;
+        return <ins key={i} className="diff-ins" title={`Written by ${by}`}>{space(o.text) ? <>{o.text}<Hidden names={["space"]} /></> : o.text}</ins>;
       })}
     </>
   );

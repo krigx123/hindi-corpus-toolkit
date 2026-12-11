@@ -103,3 +103,30 @@ export async function postBlob(url: string, body: unknown): Promise<Blob> {
   if (!r.ok) throw new ApiError(r.status, `Export failed (${r.status})`);
   return r.blob();
 }
+
+// ---------------------------------------------------------------- Phase 1 routes (web/api/phase1.py)
+export type CleanRule = { key: string; label: string; why: string; enabled: boolean; changes: number };
+export type CleanLine = {
+  raw: string; clean: string; status: "kept" | "dropped_not_hindi" | "dropped_duplicate"; diff: DiffOp[];
+  steps: { key: string; changes: number; diff: DiffOp[] | null }[]; hidden: string[];
+};
+export type NoiseRow = { kind: string; label: string; types: number; tokens: number; examples: [string, number][] };
+export type CleanResult = {
+  rules: CleanRule[]; lines: CleanLine[]; lines_total: number; lines_shown: number;
+  raw_tokens: number; raw_types: number; clean_tokens: number; clean_types: number;
+  noise: NoiseRow[]; same_word: { word: string; spellings: [string, number][] }[];
+};
+export type Decision = { start: number; end: number; token: string; boundary: boolean; rule: string | null; explanation: string };
+export type SegPara = { text: string; sentences: string[]; naive_sentences: string[]; decisions: Decision[]; naive_breaks: number[] };
+export type SegmentResult = { paragraphs: SegPara[]; rules: Record<string, string>; sentences: number; naive_sentences: number; differ: number };
+export type VocabEntry = { word: string; rank: number; frequency: number; share: number; cumulative: number };
+export type CodePoint = { char: string; code: string; name: string };
+export type WordDetail = Omit<VocabEntry, "rank" | "cumulative"> & {
+  rank: number | null; cumulative: number | null; in_corpus: boolean; aksharas: string[]; akshara_count: number;
+  codepoints: CodePoint[]; variants: VocabEntry[]; canonical: string;
+};
+export type CompareResult = {
+  tokens: number; types: number; tiers: { top: number; tokens_covered: number; share: number; corpus_share: number }[];
+  unseen_types: number; unseen_tokens: number; unseen: { word: string; count: number; aksharas: number }[];
+  rarest_seen: { word: string; count: number; rank: number }[];
+};

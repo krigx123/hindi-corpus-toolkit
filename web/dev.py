@@ -228,6 +228,7 @@ def _terminate(*_):
 
 def main() -> None:
     signal.signal(signal.SIGTERM, _terminate)
+    signal.signal(signal.SIGINT, _terminate)    # also when started in the background, where SIGINT starts out ignored
     if hasattr(signal, "SIGBREAK"):
         signal.signal(signal.SIGBREAK, _terminate)   # Windows: Ctrl+Break / console close
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
