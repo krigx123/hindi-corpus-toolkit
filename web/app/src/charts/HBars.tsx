@@ -31,6 +31,7 @@ export function HBars({ rows, max, format, refs = [], ticks, tickFormat, labelWi
           </div>
           <div className="hb-track">
             <div className="hb-bar" style={{ "--v": f(r.value) } as CSSProperties} />
+            {refs.map((x) => <span className="hb-rref" key={x.label} aria-hidden="true" style={{ "--v": f(x.value) } as CSSProperties} />)}
             <span className="hb-val" style={{ "--v": f(r.value) } as CSSProperties}>{r.display ?? format(r.value)}</span>
           </div>
         </div>

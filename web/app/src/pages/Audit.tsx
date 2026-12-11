@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { HBars, type HBarRow } from "../charts/HBars";
 import { ErrorNote, Figure, PageHead, Segmented, Skeleton } from "../components/ui";
 import { postJSON, type DetectResult, type Json, type Score } from "../lib/api";
-import { int, pct, prob, shortenWords } from "../lib/format";
+import { int, pct, prob } from "../lib/format";
 import { useDebounced } from "../lib/useDebounced";
 import { MODEL_NAMES } from "../lib/models";
 import { useResults } from "../lib/useResults";
@@ -100,7 +100,8 @@ function Levels({ a }: { a: Json }) {
       <Figure level={2} title={<span id="levels-h">2. Take away the style, then the genre words</span>}
         caption={<>De-styled: spelling normalised, publisher names and links removed. De-genred: also the fact-check vocabulary (फ़ैक्ट चेक, दावा, वायरल, फ़र्ज़ी…). Macro-F1 falls by only {pp(Math.min(...drops))} to {pp(Math.max(...drops))}, and every detector still scores at least {pct(Math.min(...lows))}: what remains is the shape of a fact-check article, not a judgement of truth.</>}
         controls={<Segmented label="Test set" value={scope} onChange={setScope} options={[{ value: "all", label: "Whole" }, { value: "within", label: "Mixed publishers" }]} />}
-        note={<span>Bars show the drop in macro-F1 from the raw text, in percentage points, starting at zero; a “+” is a small gain (no bar).</span>}
+        note={<><Keys items={[["context", "de-styled"], ["finding", "de-styled and de-genred: the finding"]]} />
+          <span>Bars show the drop in macro-F1 from the raw text, in percentage points, starting at zero; a “+” is a small gain (no bar).</span></>}
         table={
           <div className="table-wrap"><table className="timetable">
             <thead><tr><th>Detector</th><th className="n">Raw</th><th className="n">De-styled</th><th className="n">De-styled and de-genred</th><th className="n">Change</th></tr></thead>
@@ -147,6 +148,7 @@ function LeaveOut({ a }: { a: Json }) {
             ))}</tbody>
           </table></div>
         }>
+        <Keys items={[["context", "raw text"], ["finding", "de-genred: still high on a publisher never seen"]]} />
         <HBars ariaLabel="Accuracy on a held-out publisher, raw and de-genred" rows={rows} max={1} format={(v) => pct(v)} labelWidth="17rem"
           ticks={[0, 0.25, 0.5, 0.75, 1]} tickFormat={(v) => `${v * 100}%`} />
       </Figure>
@@ -185,7 +187,8 @@ function BbcAlarms({ g }: { g: Json }) {
             </tbody>
           </table></div>
         }>
-        <HBars ariaLabel="Share of real BBC articles flagged as fake, by section" rows={rows} max={max} format={(v) => pct(v)} labelWidth="15rem"
+        <HBars ariaLabel="Share of real BBC articles flagged as fake, by section" rows={rows} max={max} format={(v) => pct(v)} labelWidth="17rem"
+          ticks={[0, 0.1, 0.2, 0.3, 0.4, 0.5].filter((t) => t <= max)} tickFormat={(v) => `${Math.round(v * 100)}%`}
           refs={[{ value: f.bbc_all, label: `all BBC ${pct(f.bbc_all)}` }]} />
       </Figure>
     </section>
@@ -223,10 +226,10 @@ function TryDetector({ examples }: { examples: string[] }) {
             <textarea id="try-text" lang="hi" rows={5} value={text} onChange={(e) => setText(e.target.value)} />
           </div>
           <div>
-            <p className="field-label" id="ex-label">Real BBC Hindi headlines that two detectors flagged as fake (part2c_genre_probe.json)</p>
-            <div className="row" role="group" aria-labelledby="ex-label" style={{ marginTop: "var(--s2)" }}>
+            <p className="field-label" id="ex-label">Real BBC Hindi headlines that two detectors flagged as fake</p>
+            <div className="headline-chips" role="group" aria-labelledby="ex-label">
               {examples.map((e) => (
-                <button key={e} type="button" className="chip" lang="hi" aria-pressed={text === e} onClick={() => setText(e)}>{shortenWords(e)}</button>
+                <button key={e} type="button" className="chip" lang="hi" aria-pressed={text === e} onClick={() => setText(e)}>{e}</button>
               ))}
             </div>
             <p className="xs muted" style={{ marginTop: "var(--s2)" }}>In the study the detectors read the whole article; here they see only the headline, so some of these come out real.</p>
@@ -234,16 +237,17 @@ function TryDetector({ examples }: { examples: string[] }) {
         </div>
         <div className="stack" aria-live="polite" style={{ opacity: busy ? 0.7 : 1, transition: "opacity 150ms" }}>
           {err != null && <ErrorNote error={err} title="The detector is not available" />}
+          {!res && err == null && <div className="verdict-empty">{text.trim() ? "Reading…" : "Type or pick a headline to see the verdict."}</div>}
           {res && (
             <>
               <div className="verdict">
                 {(["raw", "normalised"] as const).map((k) => (
                   <div className="v" key={k}>
                     <div className="lbl">{k === "raw" ? "As written" : "After orthographic normalisation"}</div>
-                    <div className={`big ${res[k].label}`}>{res[k].label === "fake" ? "Fake" : "Real"}</div>
+                    <div className="big">{res[k].label === "fake" ? "Fake" : "Real"}</div>
                     <div className="small">p(fake) = <strong className="num">{prob(res[k].p_fake)}</strong></div>
                     <div className="pbar top" style={{ gridTemplateColumns: "1fr", marginTop: "var(--s2)" }}>
-                      <span className="track" aria-hidden="true"><span className="fill" style={{ width: `${res[k].p_fake * 100}%`, background: res[k].label === "fake" ? "var(--danger)" : "var(--context)" }} /></span>
+                      <span className="track" aria-hidden="true"><span className="fill" style={{ width: `${res[k].p_fake * 100}%`, background: res[k].label === "fake" ? "var(--finding)" : "var(--context)" }} /></span>
                     </div>
                   </div>
                 ))}
@@ -267,5 +271,13 @@ function TryDetector({ examples }: { examples: string[] }) {
         </div>
       </div>
     </section>
+  );
+}
+
+function Keys({ items }: { items: [("finding" | "context"), string][] }) {
+  return (
+    <div className="legend-inline" style={{ marginBottom: "var(--s3)" }}>
+      {items.map(([k, t]) => <span className="key" key={t}><span className={`sw ${k}`} />{t}</span>)}
+    </div>
   );
 }
