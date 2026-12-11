@@ -1,14 +1,19 @@
 # Hindi Corpus Toolkit: web app
 
-A research front end for both phases of the project. It has five screens:
+A research front end for both phases of the project, told as two chapters drawn as two railway lines. The top bar names the chapters; inside a chapter, a strip under the bar shows its stations in order, and every station ends with a link to the next.
 
-| Screen | Path | What it does |
-| --- | --- | --- |
-| Overview | `/` | The project as one route, from the Phase 1 corpus to the Phase 2 finding. Every figure is read from the results files. |
-| Analyze | `/analyze` | Phase 1 analysis of pasted, uploaded or sample text: raw vs clean, coverage, Zipf, vocabulary growth, sentences, lengths, spelling variants and a ZIP of everything. |
-| Orthography lens | `/lens` | Hindi news text with each spelling and punctuation convention highlighted in place. It shows the predicted publisher and the features behind it, normalisation as a character diff, and how the prediction firms up as more text is added. |
-| Shortcut audit | `/audit` | The Phase 2 evidence: content-blind probes, de-styled and de-genred results, leave-one-publisher-out, BBC false alarms, and a live detector. |
-| Methods and data | `/methods` | Sources, licences, splits, how each claim was tested, run-to-run variance, limitations, and how to reproduce the results. |
+| Chapter | Screen | Path | What it does |
+| --- | --- | --- | --- |
+| | Overview | `/` | The project as one route, from the Phase 1 corpus to the Phase 2 finding, with an evidence table that links every headline number to its raw JSON file. |
+| Phase 1: the corpus | Corpus | `/corpus` | The six sources (genre, format, licence, documents, raw → clean tokens), format checks on every source file, a waterfall from 22.4 M raw tokens to 18.4 M words, and what a whitespace split calls a "word". |
+| | Cleaning lab | `/cleaning` | Each cleaning rule as a switch, with its count of changes and an akshara-level before/after; hidden characters shown as tags; why है। and है differ; raw-token kinds for your text against the corpus. |
+| | Sentences | `/sentences` | Every possible sentence break marked; select one to see the rule that decided it. Our splitter beside the naive split, a gallery of tricky cases, the treebank evaluation and real error cases. |
+| | Vocabulary | `/vocabulary` | A coverage curve you can drag (or move with the keyboard); a lookup over all 228,252 word types (rank, share, aksharas, code points, other spellings); Zipf and Heaps; your text against the corpus. |
+| | Lengths and variants | `/lengths` | Sentence length by source (news against fiction), word length in aksharas against code points with a word broken into both, and the spelling-variant groups in the lens's convention colours, leading into Phase 2. |
+| | Analyze your text | `/analyze` | The one-stop tool: everything above on your own text, with a link from each result to the station that explains it, and a ZIP of every output. |
+| Phase 2: the finding | Orthography lens | `/lens` | Hindi news text with each spelling and punctuation convention highlighted in place, the predicted publisher and the features behind it, normalisation as a diff, and how the prediction firms up as more text is added. |
+| | Shortcut audit | `/audit` | Content-blind probes, de-styled and de-genred results, leave-one-publisher-out, BBC false alarms, and a live detector. |
+| | Methods and data | `/methods` | Sources and licences, the Phase 1 method (collection, format checks, cleaning rules, words, aksharas, sentences, limitations), the Phase 2 datasets and tests, variance and reproduction. |
 
 The code is in two parts:
 
@@ -153,6 +158,14 @@ The repository's existing suite still runs with plain `pytest` from the root.
 | `POST /api/detect` | `{text}` | Fake-news verdict on raw and normalised text, with the words that pushed it each way. |
 | `GET /api/results` | | The `phase2/results/*.json` files, `data_log.json`, the Phase 1 corpus summary and the model status. |
 | `GET /api/samples`, `/api/samples/{id}`, `/api/samples-articles` | | Sample texts from `data/`. |
+| `POST /api/phase1/clean` | `{text, enabled?: [step keys]}` | Every cleaning step on every line (`hindi_corpus.normalize.clean_steps`): counts, akshara diffs, hidden characters, line status, raw-token kinds. |
+| `GET /api/phase1/rules`, `/api/phase1/clean-rules` | | The cleaning steps, sentence rules, abbreviations, initials and build thresholds, as `hindi_corpus` defines them. |
+| `POST /api/phase1/segment` | `{text, clean?}` | Sentences with every boundary decision and its rule (`segment_explained`), and the naive split. |
+| `GET /api/phase1/vocab/search?q=` | | Word types of the corpus, ranked. |
+| `GET /api/phase1/vocab/word/{word}` | | Rank, frequency, share, cumulative coverage, aksharas, code points and other spellings. |
+| `GET /api/phase1/vocab/coverage?n=` or `?share=` | | Exact coverage of the top-n words, or the n a coverage share needs. |
+| `POST /api/phase1/vocab/compare` | `{text}` | Your text against the corpus: coverage by top-N words, words the corpus never saw. |
+| `GET /api/phase1/aksharas/{word}` | | A word split into aksharas and code points. |
 
 Interactive docs are at http://127.0.0.1:8000/docs while the API runs.
 
@@ -162,9 +175,18 @@ Interactive docs are at http://127.0.0.1:8000/docs while the API runs.
 web/
   dev.py                 one command to start everything
   requirements*.txt      Python packages
-  api/                   FastAPI app (main.py, orthography.py, paths.py, data/phase1_corpus.json, tests/)
+  api/                   FastAPI app (main.py, phase1.py, orthography.py, paths.py, data/, scripts/, tests/)
   app/                   Vite + React + TypeScript (src/pages, src/charts, src/components, tests/)
-  screenshots/           final screenshots at 1440 px and 390 px, light and dark
+  screenshots/           final screenshots at 1440 px and 390 px, light and dark (phase1/ for the Phase 1 stations)
 ```
 
-`web/api/data/phase1_corpus.json` is a small summary of the full Phase 1 corpus analysis. The Overview and Methods screens use it, because the 500 MB corpus itself is not in the repository. To regenerate it after a corpus build, run `python web/api/scripts/snapshot_phase1.py`.
+`web/api/data/` holds the Phase 1 snapshot, because the ~1 GB corpus build is not in the repository:
+
+- `phase1_corpus.json` (63 kB): sources, format checks, the token funnel, noise kinds, coverage curves, Zipf and Heaps points, lengths per source, variant groups, the segmenter evaluation and error cases.
+- `phase1_vocab.tsv.gz` (1.2 MB): every clean word type with its frequency.
+
+To regenerate both after a corpus build (`python web/dev.py --setup-models` builds the corpus), run:
+
+```powershell
+python web/api/scripts/snapshot_phase1.py
+```

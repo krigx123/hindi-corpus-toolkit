@@ -128,8 +128,10 @@ solvable by style and genre cues. See [phase2/README.md](phase2/README.md).
 ## Web app
 
 [`web/`](web/) holds a research front end for both phases: a FastAPI wrapper around this library and
-`phase2/scripts/ortho.py`, and a React app with five screens (Overview, Analyze, Orthography lens, Shortcut
-audit, Methods and data). Start it with `python web/dev.py`; see [web/README.md](web/README.md).
+`phase2/scripts/ortho.py`, and a React app told as two chapters. Phase 1 walks through the corpus (Corpus,
+Cleaning lab, Sentences, Vocabulary, Lengths and variants, Analyze your text); Phase 2 has the Orthography lens
+and the Shortcut audit; Overview and Methods cover both. Start it with `python web/dev.py`; see
+[web/README.md](web/README.md).
 
 ## Licence
 
