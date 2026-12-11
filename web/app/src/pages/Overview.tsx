@@ -19,11 +19,10 @@ export default function Overview() {
   return (
     <div className="page">
       <PageHead hi="ख़बर नहीं, न्यूज़रूम पढ़ना" title="Reading the newsroom, not the news"
-        lede={<>A Hindi corpus toolkit (Phase 1) and what it revealed (Phase 2): the way a newsroom spells and punctuates Hindi
-          identifies the publisher, and a Hindi fake-news benchmark can be solved without reading the news at all.</>}>
+        lede={<>How a newsroom spells and punctuates Hindi identifies it, and a Hindi fake-news benchmark can be solved without reading the news.</>}>
         <div className="actions">
           <Link className="btn primary" to="/lens">Try the Orthography lens <Icon name="arrow" /></Link>
-          <Link className="btn" to="/analyze">Analyze your own Hindi text</Link>
+          <Link className="btn" to="/audit">See the shortcut audit</Link>
         </div>
       </PageHead>
       {loading && <Skeleton h="24rem" />}
@@ -50,10 +49,10 @@ function Story({ d }: { d: Json }) {
       text: <>{int(c.types)} word types and {int(d.phase1.sentences_total)} sentences from {sources} public sources, after cleaning {compact(raw.tokens)} raw words.</>,
       to: "/methods", go: "Sources and licences" },
     { id: "clean", phase: 1, title: "Cleaning and sentence splitting", hi: "सफ़ाई और वाक्य-विभाजन", figure: dec(seg.segmenter.f1, 4), unit: "F1",
-      text: <>Against the treebank’s gold sentences; splitting on every danda and full stop scores {dec(seg.naive_baseline.f1, 4)}.</>,
+      text: <>Measured on the treebank’s gold sentences. Splitting at every danda and full stop scores {dec(seg.naive_baseline.f1, 4)}.</>,
       to: "/analyze", go: "Clean your own text" },
     { id: "stats", phase: 1, title: "Statistics", hi: "आँकड़े", figure: int(cov90?.types_needed), unit: "word types",
-      text: <>cover 90% of all running words ({pct(cov90?.pct_of_vocabulary / 100, 1)} of the vocabulary). Zipf slope {signed(c.zipf_slope, 2)}, Heaps’ β {dec(c.heaps_beta)}.</>,
+      text: <>That many word types ({pct(cov90?.pct_of_vocabulary / 100, 1)} of the vocabulary) cover 90% of running text. Zipf slope {signed(c.zipf_slope, 2)}, Heaps’ β {dec(c.heaps_beta)}.</>,
       to: "/analyze", go: "Coverage, Zipf and Heaps" },
   ];
   const p2Stations: Station[] = [
@@ -61,10 +60,10 @@ function Story({ d }: { d: Json }) {
       text: <>Six publishers from {d.n_features} spelling and punctuation features alone (chance {pct(p1.majority_baseline.accuracy)}; reading the words {pct(p1.content_tfidf_words.test.accuracy)}). Normalising the spelling drops it to {pct(p1.ortho_gbm_after_normalisation.test.accuracy)}.</>,
       to: "/lens", go: "See it on any text" },
     { id: "audit", phase: 2, title: "Shortcut audit", hi: "शॉर्टकट जाँच", figure: pct(a.probe_orthography_only.all.accuracy), unit: "fake-news accuracy",
-      text: <>without reading a word, against {pct(Math.min(...fullAcc))}–{pct(Math.max(...fullAcc))} for full detectors. Real BBC Social stories are flagged fake {pct(Math.min(...social), 0)}–{pct(Math.max(...social), 0)} of the time.</>,
+      text: <>A probe that reads no words scores this; full detectors score {pct(Math.min(...fullAcc))}–{pct(Math.max(...fullAcc))}. Real BBC Social stories are flagged fake {pct(Math.min(...social), 0)}–{pct(Math.max(...social), 0)} of the time.</>,
       to: "/audit", go: "Inspect the evidence" },
     { id: "transfer", phase: 2, title: "Transfer", hi: "दूसरे अख़बार पर", figure: `+${pts(Math.min(...tfidf))} to +${pts(Math.max(...tfidf))}`, unit: "macro-F1 pts",
-      text: <>for TF-IDF topic models trained on BBC and tested on Dainik Bhaskar, after normalisation; unknown words fall from {pct(oov0, 2)} to {pct(oov1, 2)}.</>,
+      text: <>Normalising the spelling helps TF-IDF topic models trained on BBC and tested on Dainik Bhaskar. Unknown words fall from {pct(oov0, 2)} to {pct(oov1, 2)}.</>,
       to: "/methods", go: "How it was tested" },
   ];
 
@@ -93,8 +92,8 @@ function Row({ label, stations, turn }: { label: string; stations: Station[]; tu
         {stations.map((s) => (
           <li key={s.id} className={`station ${p2 ? "p2" : ""} ${s.interchange ? "interchange" : ""}`}>
             <span className="stop" aria-hidden="true" />
-            <h3>{s.title}</h3>
             <p className="st-hi" lang="hi">{s.hi}</p>
+            <h3>{s.title}</h3>
             <p className="figure-num">{s.figure}{s.unit && <small>{s.unit}</small>}</p>
             <p>{s.text}</p>
             <Link className="go" to={s.to}>{s.go} <Icon name="arrow" size={14} /></Link>
@@ -109,8 +108,8 @@ function Row({ label, stations, turn }: { label: string; stations: Station[]; tu
 function Evidence({ d }: { d: Json }) {
   const p1 = d.phase2.part1_fingerprint, a = d.phase2.part2_shortcut_audit, g = d.phase2.part2c_genre_probe;
   const rows: [string, string, string, string][] = [
-    ["Corpus after cleaning", `${int(d.phase1.clean.tokens)} words`, "phase1 analysis / summary", "/methods"],
-    ["Sentence splitter vs treebank gold", `F1 ${dec(d.phase1.segmenter_eval.segmenter.f1, 4)}`, "phase1 analysis / segmenter_eval", "/analyze"],
+    ["Corpus after cleaning", `${int(d.phase1.clean.tokens)} words`, "phase1_corpus.json", "/methods"],
+    ["Sentence splitter vs treebank gold", `F1 ${dec(d.phase1.segmenter_eval.segmenter.f1, 4)}`, "phase1_corpus.json", "/analyze"],
     ["Publisher from orthography alone (GBM, test)", pct(p1.ortho_gbm.test.accuracy), "part1_fingerprint.json", "/lens"],
     ["Publisher from words (TF-IDF, test)", pct(p1.content_tfidf_words.test.accuracy), "part1_fingerprint.json", "/lens"],
     ["Orthography model after normalisation", pct(p1.ortho_gbm_after_normalisation.test.accuracy), "part1_fingerprint.json", "/lens"],
@@ -121,14 +120,14 @@ function Evidence({ d }: { d: Json }) {
   return (
     <section className="evidence" aria-labelledby="ev-h">
       <h2 id="ev-h">Where each number comes from</h2>
-      <p className="muted">Every figure on these screens is read from the project’s results files at load time, or computed live by the models.</p>
+      <p className="muted">Every figure on these screens is read from the project’s results files when the page loads, or computed live by the models. Each file name opens the raw JSON.</p>
       <div className="table-wrap">
         <table className="timetable">
-          <thead><tr><th>Claim</th><th className="n">Value</th><th className="ev-file-col">Results file</th><th><span className="visually-hidden">Screen</span></th></tr></thead>
+          <thead><tr><th>Claim</th><th className="n">Value</th><th className="ev-file-col">Results file (raw JSON)</th><th><span className="visually-hidden">Screen</span></th></tr></thead>
           <tbody>
             {rows.map(([claim, v, file, to]) => (
-              <tr key={claim}><th scope="row">{claim}<span className="ev-file"><code>{file}</code></span></th><td className="n strong">{v}</td><td className="ev-file-col"><code>{file}</code></td>
-                <td><Link to={to} aria-label={`Open the evidence for: ${claim}`}>Open</Link></td></tr>
+              <tr key={claim}><th scope="row">{claim}<span className="ev-file"><a href={`/api/results/${file.replace(".json", "")}`} target="_blank" rel="noreferrer"><code>{file}</code></a></span></th><td className="n strong">{v}</td><td className="ev-file-col"><a href={`/api/results/${file.replace(".json", "")}`} target="_blank" rel="noreferrer"><code>{file}</code></a></td>
+                <td><Link to={to} aria-label={`View in the app: ${claim}`}>View in app</Link></td></tr>
             ))}
           </tbody>
         </table>

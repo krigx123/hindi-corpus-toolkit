@@ -361,6 +361,8 @@ def results():
 
 @app.get("/api/results/{name}")
 def result(name: str):
+    if name == "phase1_corpus" and STATE["phase1"] is not None:
+        return JSONResponse(clean_json(STATE["phase1"]))
     if name not in STATE["results"]:
         raise HTTPException(404, "No such results file.")
     return JSONResponse(clean_json(STATE["results"][name]))

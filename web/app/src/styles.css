@@ -365,9 +365,9 @@ table.timetable button.sort:focus-visible { outline: 3px solid var(--focus); out
 .station .stop { position: absolute; top: -34px; left: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--surface);
   border: 5px solid var(--context-strong); }
 .station.p2 .stop { border-color: var(--finding); }
-.station.interchange .stop { width: 34px; height: 34px; top: -36px; left: -2px; border-width: 5px; box-shadow: 0 0 0 4px var(--surface), 0 0 0 6px var(--ink); }
-.station h3 { font-size: var(--t-lg); margin-top: var(--s3); }
-.station .st-hi { font-size: var(--t-sm); color: var(--ink-3); line-height: 1.5; }
+.station.interchange .stop { width: 34px; height: 34px; top: -36px; left: -2px; border-width: 5px; background: var(--board); border-color: var(--finding); }
+.station h3 { font-size: var(--t-lg); }
+.station .st-hi { font-size: var(--t-sm); color: var(--ink-2); line-height: 1.6; margin-top: var(--s3); }
 .station .figure-num { font-size: var(--t-3xl); font-weight: 650; line-height: 1.15; font-variant-numeric: tabular-nums; margin-top: var(--s3); color: var(--ink); letter-spacing: -0.01em; }
 .station.p2 .figure-num { color: var(--finding); }
 .station .figure-num small { font-size: var(--t-md); font-weight: 520; color: var(--ink-2); margin-left: 0.25em; letter-spacing: 0; }
@@ -380,7 +380,7 @@ table.timetable button.sort:focus-visible { outline: 3px solid var(--focus); out
   .route-line { top: 0; bottom: 0; left: 12px; width: 6px; height: auto; }
   .station .stop { top: 2px; left: -52px; }
   .station.interchange .stop { top: 0; left: -54px; }
-  .station h3 { margin-top: 0; }
+  .station .st-hi { margin-top: 0; }
   .route-turn { display: none; }
 }
 
@@ -573,3 +573,5 @@ p, li, dd, figcaption { text-wrap: pretty; }
 .headline-chips { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s2); }
 .headline-chips .chip { white-space: normal; text-align: left; line-height: 1.55; padding: var(--s1) var(--s3); }
 .verdict-empty { border: 2px dashed var(--rule); border-radius: var(--radius); padding: var(--s5); color: var(--ink-3); font-size: var(--t-sm); min-height: 9rem; display: grid; place-items: center; text-align: center; }
+.route-block.p1 .station:last-child { padding-right: 2.75rem; }
+@media (max-width: 900px) { .route-block.p1 .station:last-child { padding-right: var(--s3); } }
