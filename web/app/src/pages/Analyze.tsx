@@ -80,7 +80,7 @@ export default function Analyze() {
             options={[{ value: "sample", label: "Sample" }, { value: "paste", label: "Paste" }, { value: "upload", label: "Upload" }]} />
           {source === "sample" && (
             <div className="field">
-              <label htmlFor="an-sample">Sample from data/</label>
+              <label htmlFor="an-sample">Sample text</label>
               <select id="an-sample" value={sampleId} onChange={(e) => setSampleId(e.target.value)}>
                 {samples.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
               </select>
@@ -164,7 +164,7 @@ function Summary({ r }: { r: AnalyzeResult }) {
     <div className="table-wrap">
       <table className="timetable">
         <caption>Raw text (split on spaces) against clean Devanagari words</caption>
-        <thead><tr><th></th><th className="n">Raw<span className="th-hi" lang="hi">कच्चा पाठ</span></th><th className="n">Clean<span className="th-hi" lang="hi">साफ़ पाठ</span></th><th className="n">Change</th></tr></thead>
+        <thead><tr><th></th><th className="n"><span className="th-hi" lang="hi">कच्चा पाठ</span>Raw</th><th className="n"><span className="th-hi" lang="hi">साफ़ पाठ</span>Clean</th><th className="n">Change</th></tr></thead>
         <tbody>
           {rows.map(([en, , a, b, f]) => (
             <tr key={en}><th scope="row">{en}</th><td className="n">{f(a)}</td><td className="n">{f(b)}</td>
@@ -212,13 +212,13 @@ function CleanTab({ r }: { r: AnalyzeResult }) {
           <Segmented label="Show paragraphs" hideLabel value={show} onChange={setShow}
             options={[{ value: "all", label: "All" }, { value: "changed", label: "Changed" }, { value: "dropped", label: "Dropped" }]} />
         </div>
-        <div className="scroll-box" tabIndex={0} aria-label="Raw and clean paragraphs">
+        <div className="scroll-box" tabIndex={0} aria-label="Raw and clean paragraphs (scrolls)">
           <div className="pair pair-head"><div>Raw</div><div>After cleaning</div></div>
           {pairs.length === 0 && <p className="small muted" style={{ padding: "var(--s4)" }}>No paragraphs in this view.</p>}
           {pairs.map((p, i) => (
             <div key={i} className={`pair${p.status !== "kept" ? " dropped" : ""}`}>
-              <div lang="hi">{p.raw}</div>
-              <div lang="hi">
+              <div lang="hi"><span className="pair-tag">Raw</span>{p.raw}</div>
+              <div lang="hi"><span className="pair-tag">After cleaning</span>
                 {p.status === "kept" ? (p.raw === p.clean ? <><span className="status">unchanged</span>{p.clean}</> : <DiffText ops={p.diff} />)
                   : <span className="status">{p.status === "dropped_duplicate" ? "Dropped: duplicate paragraph" : "Dropped: not mostly Hindi"}</span>}
               </div>

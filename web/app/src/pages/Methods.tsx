@@ -128,7 +128,7 @@ function Datasets({ d }: { d: Json }) {
       <div className="table-wrap">
         <table className="timetable">
           <thead><tr><th>Topic</th><th className="n">BBC Hindi</th><th className="n">Dainik Bhaskar</th></tr></thead>
-          <tbody>{topicNames.map((t) => <tr key={t}><th scope="row"><span lang="hi">{t}</span> <span className="cell-sub inline">{TOPIC_EN[t] ?? ""}</span></th>
+          <tbody>{topicNames.map((t) => <tr key={t}><th scope="row"><span lang="hi" style={{ display: "block" }}>{t}</span><span className="cell-sub">{TOPIC_EN[t] ?? ""}</span></th>
             <td className="n">{int(topics.bbc[t])}</td><td className="n">{int(topics.bhaskar[t])}</td></tr>)}</tbody>
         </table>
       </div>
