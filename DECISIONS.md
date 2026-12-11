@@ -145,5 +145,35 @@ Every choice made while building `web/` overnight, with the options considered a
 ### D22. Spelling: "Analyze" kept
 - The brief names the screen "Analyze"; elsewhere the copy is British ("normalise", "licences"). Kept as the brief has it.
 
+## Phase 1 revamp (branch `web-phase1`)
+
+### D23. Two chapters drawn as two railway lines
+- **Options:** a flat top bar with ten items; a sidebar; chapters with sub-navigation.
+- **Choice:** the top bar names the chapters (Overview · Phase 1 · Phase 2 · Methods); inside a chapter, a strip under the bar draws its stations on a line, the current one on the board-yellow stop (the Plate Rule's "you are here"). Phase 1 runs Corpus → Cleaning → Sentences → Vocabulary → Lengths and variants → Analyze, and its last station hands over to Phase 2. It reuses the Overview route's visual language, so both chapters read as one network. One route list (`src/lib/routes.ts`) feeds the top bar, the strip, page titles and the "next station" links.
+
+### D24. The library explains itself; the frontend only draws
+- Cleaning rules became named steps (`hindi_corpus.normalize.CLEAN_STEPS`, `clean_steps`), the splitter reports every decision (`segment.segment_explained`, `RULES`), and words can be cut into aksharas (`tokenize.split_aksharas`). `clean_paragraph` and `segment` now run on these, and their output is unchanged: compared with frozen copies on every raw paragraph (725,135) and every cleaned paragraph (677,412) of the corpus, plus reference tests on the samples.
+- The browser never splits Devanagari: diffs come in whole aksharas from the API; boundary markers sit after whole tokens.
+
+### D25. Token accounting in the build
+- **Problem:** the cleaning log counted documents and paragraphs, not tokens, so "22.4 M → 18.4 M" could not be drawn step by step.
+- **Choice:** `pipeline/build.py` also counts raw whitespace tokens per removal step (`cleaning_log.json` → `token_accounting`). Reporting only: after a rebuild every other output file is byte-identical. The steps add up exactly to the 22,437,540 raw tokens.
+
+### D26. Snapshot as two committed files
+- `phase1_corpus.json` (63 kB): sources, format checks, funnel, noise, coverage curves (240 log-spaced points), Zipf and Heaps points, lengths per source, variant groups with their convention, segmenter evaluation and errors.
+- `phase1_vocab.tsv.gz` (1.16 MB): every clean type with its frequency. Needed for "words the corpus has never seen" and exact coverage at any N; the top 20,000 alone could not answer either. Total 1.2 MB, under the 3 MB budget.
+
+### D27. Variant rules mirror `ortho.py`
+- Nasal-to-anusvara only before stops (क-भ); final ये/यें → ए/एं only after a letter or vowel sign. Merged spellings went from 14,662 to 14,157 (505 false merges such as ये/ए and उन्होंने/उंहोंने removed).
+
+### D28. Format checks are computed, not claimed
+- The snapshot script reads every source file and records UTF-8 validity, BOM and CR LF line counts (xlsx: the XML parts), and checks the extracted text (UTF-8, LF, no BOM). The Corpus station shows the table.
+
+### D29. Coverage explorer is a real slider
+- Drag (pointer and touch, `touch-action: none`) and keyboard (`role="slider"`, arrows ×1.12, Page Up/Down ×2, Home/End). The curve is drawn from the snapshot; the readout asks the API for the exact coverage at N and names word number N.
+
+### D30. Variant groups wear the lens's convention colours
+- The snapshot tags each group with the convention that separates its spellings (nukta, chandrabindu, nasal cluster, य). The Lengths station colours them exactly as the Orthography lens does (Fixed Legend Rule), and ends with the bridge to Phase 2.
+
 ## Open
 (none)

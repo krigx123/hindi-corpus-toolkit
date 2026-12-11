@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { HBars } from "../charts/HBars";
 import { LineChart } from "../charts/LineChart";
 import { DiffText, MarkedText } from "../components/MarkedText";
-import { ErrorNote, Figure, PageHead, Segmented, Skeleton } from "../components/ui";
+import { ErrorNote, Figure, Icon, PageHead, Segmented, Skeleton } from "../components/ui";
 import { getJSON, postJSON, type Article, type LensResult } from "../lib/api";
 import { CONVENTIONS, GROUP_LABEL } from "../lib/conventions";
 import { dec, int, pct, prob } from "../lib/format";
@@ -153,7 +153,7 @@ export default function Lens() {
             <a className="pred-summary" href="#pred-h">
               Predicted: <strong>{res.prediction.name_en}</strong> {prob(res.prediction.probabilities[0].p)}
               {article?.publisher && <> · actual {article.name_en} {article.publisher === res.prediction.publisher ? "· correct" : "· missed"}</>}
-              <span aria-hidden="true"> ↓</span>
+              <span className="ps-go">See why <Icon name="down" size={14} /></span>
             </a>
           )}
 

@@ -107,9 +107,10 @@ export function Skeleton({ h = "1.2em", w = "100%" }: { h?: string; w?: string }
   return <div className="skeleton" style={{ height: h, width: w }} aria-hidden="true" />;
 }
 
-export function Icon({ name, size = 18 }: { name: "arrow" | "download" | "upload" | "menu" | "external" | "close"; size?: number }) {
+export function Icon({ name, size = 18 }: { name: "arrow" | "down" | "download" | "upload" | "menu" | "external" | "close"; size?: number }) {
   const p = {
     arrow: "M4 12h15M13 6l6 6-6 6",
+    down: "M12 4v15M6 13l6 6 6-6",
     download: "M12 4v11M7 10l5 5 5-5M5 20h14",
     upload: "M12 20V9M7 14l5-5 5 5M5 4h14",
     menu: "M4 7h16M4 12h16M4 17h16",
