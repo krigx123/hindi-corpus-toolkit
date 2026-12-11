@@ -760,3 +760,17 @@ button.seg-mark:focus-visible { outline: 3px solid var(--focus); outline-offset:
 .cp { display: inline-flex; flex-direction: column; align-items: center; border: 1px solid var(--rule); border-radius: var(--radius-sm); padding: 2px var(--s2); min-width: 3.4rem; }
 .cp-char { font-size: var(--t-lg); line-height: 1.7; }
 .cp-code { font-size: var(--t-xs); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- lengths and variants */
+.word-breaker { margin-top: var(--s3); }
+.wb-out { margin-top: var(--s3); }
+.var-sp { display: inline-block; margin-right: var(--s4); }
+.var-kind { display: inline-block; font-size: var(--t-xs); padding: 0 var(--s2); margin: 2px var(--s1) 2px 0; border-radius: 2px; line-height: 1.8; }
+.split-bar { display: flex; height: 12px; width: 100%; min-width: 8rem; background: var(--surface-2); border-radius: 1px; overflow: hidden; margin-bottom: 4px; }
+.split-seg { display: block; height: 100%; background: var(--context); border-right: 2px solid var(--surface); }
+.split-seg.s0 { background: var(--finding); }
+.split-seg.s2, .split-seg.s3 { background: var(--context-strong); }
+.variant-table td:nth-child(3) { min-width: 11rem; }
+.bridge { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s4); margin-top: var(--s6); border: 2px solid var(--finding); }
+.bridge p { margin: 0; max-width: var(--measure); }
+.bridge-hi { font-size: var(--t-lg); font-weight: 650; margin-bottom: var(--s1) !important; }

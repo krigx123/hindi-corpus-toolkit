@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { CoverageExplorer, coverageAt } from "../charts/CoverageExplorer";
 import { HBars } from "../charts/HBars";
 import { LineChart } from "../charts/LineChart";
+import { AksharaBreakdown } from "../components/Akshara";
 import { NextStation } from "../components/ChapterStrip";
 import { ErrorNote, Figure, PageHead, Skeleton } from "../components/ui";
 import { getJSON, postJSON, type CompareResult, type Json, type VocabEntry, type WordDetail } from "../lib/api";
@@ -154,8 +155,7 @@ export function WordCard({ d, onPick }: { d: WordDetail; onPick?: (w: string) =>
         </dl>
       ) : <p className="small">Not in the corpus: none of the six sources uses this spelling.</p>}
       <p className="field-label" style={{ marginTop: "var(--s3)" }}>{d.akshara_count} akshara{d.akshara_count === 1 ? "" : "s"}, {d.codepoints.length} code points</p>
-      <div className="akshara-row" lang="hi">{d.aksharas.map((a, i) => <span className="akshara" key={i}>{a}</span>)}</div>
-      <div className="codepoint-row">{d.codepoints.map((c, i) => <span className="cp" key={i} title={c.name}><span className="cp-char" lang="hi"><CpGlyph c={c} /></span><span className="cp-code">{c.code}</span></span>)}</div>
+      <AksharaBreakdown aksharas={d.aksharas} codepoints={d.codepoints} />
       <p className="field-label" style={{ marginTop: "var(--s3)" }}>Other spellings in the corpus</p>
       {d.variants.length ? (
         <ul className="term-list">{d.variants.map((v) => (
@@ -165,16 +165,6 @@ export function WordCard({ d, onPick }: { d: WordDetail; onPick?: (w: string) =>
       <p className="xs muted" style={{ marginTop: "var(--s3)" }}>Spellings are grouped by <code>hindi_corpus.variants.canonical</code>. More on the <Link to="/lengths">Lengths and variants</Link> station.</p>
     </article>
   );
-}
-
-/** One code point drawn on its own: a vowel sign, nukta or virama sits on a dotted circle (the
-    typographic convention for a combining mark); an invisible character is shown as a named tag. */
-function CpGlyph({ c }: { c: { char: string; code: string } }) {
-  const cp = c.char.codePointAt(0) ?? 0;
-  const invisible: Record<string, string> = { "U+200B": "ZWSP", "U+200C": "ZWNJ", "U+200D": "ZWJ", "U+00A0": "NBSP", "U+FEFF": "BOM", "U+00AD": "SHY", "U+0020": "space" };
-  if (invisible[c.code]) return <span className="tag-hidden">{invisible[c.code]}</span>;
-  const combining = (cp >= 0x900 && cp <= 0x903) || (cp >= 0x93a && cp <= 0x94f && cp !== 0x93d) || (cp >= 0x951 && cp <= 0x957) || cp === 0x962 || cp === 0x963;
-  return <>{combining ? "\u25cc" + c.char : c.char}</>;
 }
 
 function decades(max: number) {

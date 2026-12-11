@@ -21,6 +21,7 @@ import gzip
 import json
 import math
 import os
+import re
 import sys
 import zipfile
 
@@ -30,7 +31,7 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 from hindi_corpus.analyze import NOISE_LABELS  # noqa: E402
 from hindi_corpus.pipeline.build import evaluate_segmenter  # noqa: E402
 from hindi_corpus.pipeline.sources import PRESEGMENTED, SOURCES, repo_dir  # noqa: E402
-from hindi_corpus.variants import variant_groups  # noqa: E402
+from hindi_corpus.variants import STOPS, variant_groups  # noqa: E402
 
 CORPUS = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "phase2", "corpus")
 ANA = os.path.join(CORPUS, "analysis")
@@ -159,6 +160,22 @@ def sentence_length_hist():
     return {s: dict(sorted(h.items())) for s, h in hist.items()}
 
 
+def variant_kinds(group) -> list[str]:
+    """Which spelling conventions separate the spellings of one variant group (the lens's convention names)."""
+    ws = [w for w, _ in group]
+    kinds = []
+    has = lambda pat: [bool(re.search(pat, w)) for w in ws]  # noqa: E731
+    if len(set(has("\u093c"))) > 1:
+        kinds.append("nukta")
+    if len(set(has("\u0901"))) > 1:
+        kinds.append("chandrabindu")
+    if len(set(has("[ङञणनम]\u094d[" + STOPS + "]"))) > 1:
+        kinds.append("nasal_cluster")
+    if len(set(has("यी|(?<=[\u0915-\u0939\u093e-\u094c])यें?$"))) > 1:
+        kinds.append("ya_shruti")
+    return kinds
+
+
 def pick_errors(errors, k=8):
     """A varied handful of real segmenter errors: up to 3 per kind, shortest paragraphs first."""
     by = collections.defaultdict(list)
@@ -222,7 +239,9 @@ def main():
         "sentence_length_histograms_by_source": sentence_length_hist(),
         "word_length_histograms": lengths["word_length_histograms"],
         "variants": {"rule": "hindi_corpus.variants.canonical (nasal only before stops; ये never merged with ए)",
-                     "types_merged": sum(len(v) - 1 for v in vg), "groups": len(vg), "top_groups": vg[:80]},
+                     "types_merged": sum(len(v) - 1 for v in vg), "groups": len(vg), "top_groups": vg[:80],
+                     "top_group_kinds": [variant_kinds(g) for g in vg[:80]],
+                     "kind_counts": dict(collections.Counter(k for g in vg for k in variant_kinds(g)))},
         "segmenter_errors": pick_errors(ev.get("errors", [])),
     }
     os.makedirs(OUT_DIR, exist_ok=True)
