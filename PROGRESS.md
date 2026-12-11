@@ -125,8 +125,10 @@ Read this section first when resuming the Phase 1 work. Brief: give Phase 1 the 
 | IA: two chapters (top bar) + chapter strip + next-station links (`src/lib/routes.ts`, `components/ChapterStrip.tsx`) | done |
 | Stations: Corpus, Cleaning lab, Sentences, Vocabulary, Lengths & variants; Analyze in-depth links; Overview + Methods updated | done |
 | Smoke tests: 10 Phase 1 browser tests added (20 total) | done |
-| critique → audit → polish → critique | in progress |
-| screenshots web/screenshots/phase1, docs, PHASE1_REPORT.md | todo |
+| critique (dual: design review 28/40 + detector/browser audit) → fixes (polish) | done |
+| screenshots web/screenshots/phase1 (8 screens × 1440/390 × light/dark), docs, PHASE1_REPORT.md | done |
+| `--serve` offline check of the new stations | done |
+| second critique after polish | in progress |
 
 ## Shape: information architecture (Impeccable shape, answered from the brief)
 - **Two chapters, drawn as two railway lines.** Top bar: Overview · Phase 1: the corpus · Phase 2: the finding · Methods. Inside a chapter, a "line strip" under the top bar shows its stations in order, with the current one on the board-yellow plate:
