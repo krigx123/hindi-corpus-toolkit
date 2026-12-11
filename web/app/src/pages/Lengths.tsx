@@ -61,7 +61,7 @@ function SentenceLengths({ p }: { p: Json }) {
   return (
     <section className="section" aria-labelledby="sl-h">
       <div className="grid-2">
-        <Figure title={<span id="sl-h">Median sentence length by source</span>}
+        <Figure level={2} title={<span id="sl-h">Median sentence length by source</span>}
           caption={<>Words per sentence after splitting. All sources together: median {all.median}, mean {dec(all.mean, 1)}; 9 in 10 sentences have {all.p10} to {all.p90} words.</>}
           note={<span>Dashed line: median of all {int(all.n)} sentences ({all.median} words).</span>}
           table={<div className="table-wrap"><table className="timetable"><thead><tr><th>Source</th><th className="n">Sentences</th><th className="n">Median</th><th className="n">Mean</th><th className="n">10th–90th percentile</th><th className="n">Longest</th></tr></thead>
@@ -70,7 +70,7 @@ function SentenceLengths({ p }: { p: Json }) {
           <HBars ariaLabel="Median sentence length by source" rows={rows} max={Math.max(...rows.map((r) => r.value)) * 1.1} format={(v) => `${v} words`} labelWidth="13rem"
             refs={[{ value: all.median, label: `all ${all.median}` }]} />
         </Figure>
-        <Figure title={<span>The whole distribution, two sources at a time</span>}
+        <Figure level={2} title={<span>The whole distribution, two sources at a time</span>}
           caption={<>Share of sentences with each length, up to {MAXL} words. Blue: {NAMES[pick]}; grey dashed: {NAMES[cmp]}.</>}
           controls={
             <div className="row">

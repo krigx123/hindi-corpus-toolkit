@@ -25,17 +25,18 @@ export function CoverageExplorer({ clean, raw, n, onChange, label, height = 340 
 }) {
   const [box, W] = useWidth<HTMLDivElement>(760);
   const svg = useRef<SVGSVGElement>(null);
-  const max = Math.max(clean.at(-1)?.[0] ?? 10, raw.at(-1)?.[0] ?? 10);
+  const max = clean.at(-1)?.[0] ?? 10;                       // the clean vocabulary: the cursor walks the clean curve
+  const xmax = Math.max(max, raw.at(-1)?.[0] ?? 10);          // the axis also fits the longer raw curve
   const narrow = W < 520;
   const M = { l: narrow ? 46 : 58, r: 18, t: 16, b: 50 };
   const H = height;
   const lx = (v: number) => Math.log10(Math.max(1, v));
-  const sx = (v: number) => M.l + (lx(v) / lx(max)) * (W - M.l - M.r);
+  const sx = (v: number) => M.l + (lx(v) / lx(xmax)) * (W - M.l - M.r);
   const sy = (pctv: number) => H - M.b - (pctv / 100) * (H - M.t - M.b);
-  const inv = (px: number) => Math.round(10 ** (((px - M.l) / (W - M.l - M.r)) * lx(max)));
+  const inv = (px: number) => Math.round(10 ** (((px - M.l) / (W - M.l - M.r)) * lx(xmax)));
   const path = (c: Curve) => c.map(([r, v], i) => `${i ? "L" : "M"}${sx(r).toFixed(1)},${sy(v).toFixed(1)}`).join("");
   const clamp = (v: number) => Math.max(1, Math.min(max, Math.round(v)));
-  const ticks = [1, 10, 100, 1000, 10000, 100000].filter((t) => t <= max);
+  const ticks = [1, 10, 100, 1000, 10000, 100000].filter((t) => t <= xmax);
   const yv = coverageAt(clean, n);
   const x = sx(n), y = sy(yv);
   const move = (e: React.PointerEvent) => {
@@ -44,7 +45,12 @@ export function CoverageExplorer({ clean, raw, n, onChange, label, height = 340 
   };
   const key = (e: React.KeyboardEvent) => {
     const step: Record<string, number> = { ArrowRight: 1.12, ArrowUp: 1.12, ArrowLeft: 1 / 1.12, ArrowDown: 1 / 1.12, PageUp: 2, PageDown: 0.5 };
-    if (e.key in step) { e.preventDefault(); onChange(clamp(Math.max(n + (step[e.key] > 1 ? 1 : -1), n * step[e.key]))); }
+    if (e.key in step) {
+      e.preventDefault();
+      const f = step[e.key];
+      // always move by at least one word: up takes the larger of n+1 and n*f, down the smaller of n-1 and n*f
+      onChange(clamp(f > 1 ? Math.max(n + 1, n * f) : Math.min(n - 1, n * f)));
+    }
     else if (e.key === "Home") { e.preventDefault(); onChange(1); }
     else if (e.key === "End") { e.preventDefault(); onChange(max); }
   };
@@ -54,7 +60,7 @@ export function CoverageExplorer({ clean, raw, n, onChange, label, height = 340 
       <svg ref={svg} width={W} height={H} className="chart coverage-explorer" style={{ touchAction: "none" }}
         onPointerDown={(e) => { (e.target as Element).setPointerCapture?.(e.pointerId); move(e); }}
         onPointerMove={(e) => { if (e.buttons) move(e); }}
-        aria-hidden="false">
+        role="group" aria-label="Coverage curve of the corpus: share of running words covered by the N most frequent words, clean against raw">
         <g aria-hidden="true">
           {[0, 25, 50, 75, 90, 100].map((v) => (
             <g key={v}>

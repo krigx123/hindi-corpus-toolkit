@@ -72,11 +72,11 @@ function Explorer({ p }: { p: Json }) {
           </table></div>
         }>
         <div className="cov-readout" aria-live="polite">
-          <p><strong className="num">{int(n)}</strong> most frequent words cover <strong className="num finding-text">{dec(shown, 1)}%</strong> of the clean corpus
+          <p><strong className="num">{int(n)}</strong> most frequent word{n === 1 ? "" : "s"} cover{n === 1 ? "s" : ""} <strong className="num finding-text">{dec(shown, 1)}%</strong> of the clean corpus
             <span className="muted"> (raw text: {dec(rawAt, 1)}%)</span></p>
           {exact && exact.n === n && <p className="small muted">Word number {int(n)} is <span lang="hi" className="hi strong">{exact.word_at_n.word}</span>, seen {int(exact.word_at_n.frequency)} times.</p>}
         </div>
-        <CoverageExplorer clean={clean} raw={raw} n={n} onChange={setN} label={(v) => `${int(v)} words: ${dec(coverageAt(clean, v), 1)}%`} />
+        <CoverageExplorer clean={clean} raw={raw} n={n} onChange={setN} label={(v) => `${int(v)} word${v === 1 ? "" : "s"}: ${dec(coverageAt(clean, v), 1)}%`} />
         <div className="legend-inline"><span className="key"><span className="sw line finding" />clean words</span><span className="key"><span className="sw line dashed" />raw whitespace tokens</span></div>
       </Figure>
     </section>
@@ -127,7 +127,7 @@ function WordSearch() {
                   {list.map((r) => (
                     <tr key={r.word} className={r.word === word ? "is-finding" : undefined}>
                       <td className="n">{int(r.rank)}</td>
-                      <td className="hi" lang="hi"><button type="button" className="linklike word-link" aria-pressed={r.word === word} onClick={() => setWord(r.word)}>{r.word}</button></td>
+                      <td className="hi word-cell" lang="hi"><button type="button" className="linklike word-link" aria-pressed={r.word === word} onClick={() => setWord(r.word)}>{r.word}</button></td>
                       <td className="n">{int(r.frequency)}</td><td className="n">{pct(r.share, 3)}</td>
                     </tr>
                   ))}

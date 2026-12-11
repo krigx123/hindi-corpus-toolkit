@@ -20,6 +20,8 @@ export const EVERY_RULE = [
   `होम फ़िल्म समीक्षा “फ़िल्म” अच्छी है।विश्वास है | पोस्${ZWJ}ट देखें:${NBSP}https://bit.ly/x @user &amp; <b>हिन्दी</b> — अंत....,`,
 ].join("\n");
 
+const LAB_LIMIT = 20_000;   // the lab shows every character of every step; longer texts belong in Analyze
+
 export default function Cleaning() {
   const [articles, setArticles] = useState<Article[]>([]);
   const [source, setSource] = useState("every");
@@ -36,7 +38,7 @@ export default function Cleaning() {
   useEffect(() => { getJSON<Article[]>("/api/samples-articles").then((a) => setArticles(a.filter((x) => x.source === "web"))).catch(() => {}); }, []);
 
   useEffect(() => {
-    if (!deb.trim()) { setRes(null); return; }
+    if (!deb.trim() || deb.length > LAB_LIMIT) { if (!deb.trim()) setRes(null); return; }
     const ac = new AbortController();
     setBusy(true);
     postJSON<CleanResult>("/api/phase1/clean", { text: deb, enabled: enabledList }, ac.signal)
@@ -107,9 +109,10 @@ export default function Cleaning() {
               </select>
             </div>
             <div className="field" style={{ marginTop: "var(--s3)" }}>
-              <label htmlFor="lab-text">Raw text <span className="muted">(one paragraph per line)</span></label>
+              <label htmlFor="lab-text">Raw text <span className="muted">(one paragraph per line, up to {int(LAB_LIMIT)} characters)</span></label>
               <textarea id="lab-text" lang="hi" rows={4} value={text} spellCheck={false}
-                onChange={(e) => { setText(e.target.value); setSource("own"); }} />
+                onChange={(e) => { setText(e.target.value); setSource("own"); }} aria-describedby="lab-count" />
+              <p id="lab-count" className={`xs ${text.length > LAB_LIMIT ? "over" : "muted"}`}>{int(text.length)} / {int(LAB_LIMIT)} characters{text.length > LAB_LIMIT ? ": too long for the lab; use Analyze your text for long texts" : ""}</p>
             </div>
             {res && (
               <p className="small muted" aria-live="polite" style={{ marginTop: "var(--s2)" }}>

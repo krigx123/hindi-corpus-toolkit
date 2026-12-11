@@ -117,9 +117,9 @@ function Marked({ p, pi, sel, onSel }: { p: SegPara; pi: number; sel: { p: numbe
     parts.push(<Fragment key={`t${di}`}>{p.text.slice(at, d.end)}</Fragment>);
     const on = sel?.p === pi && sel.d === di;
     parts.push(
-      <button key={`m${di}`} type="button" className={`seg-mark ${d.boundary ? "yes" : "no"}${on ? " on" : ""}`}
+      <button key={`m${di}`} type="button" className={`seg-hit seg-mark ${d.boundary ? "yes" : "no"}${on ? " on" : ""}`}
         aria-label={`${d.token}: ${d.explanation}`} title={d.explanation} aria-pressed={on}
-        onClick={() => onSel({ p: pi, d: di })} onFocus={() => onSel({ p: pi, d: di })} />,
+        onClick={() => onSel({ p: pi, d: di })} onFocus={() => onSel({ p: pi, d: di })}><span className="seg-bar" /></button>,
     );
     at = d.end;
   });

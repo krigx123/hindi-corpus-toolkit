@@ -28,7 +28,7 @@
   --board-edge: #d9a800;
   --finding: #1f4fbf;
   --finding-tint: #e3ebfb;
-  --context: #8d96a5;
+  --context: #878f9e;
   --context-strong: #7d8696;
   --ok: #1d7a4b;
   --warn: #8a5a00;
@@ -704,8 +704,8 @@ form.panel .seg label { flex: 1; text-align: center; }
 .lab-line-meta { margin: 0 0 var(--s1); font-size: var(--t-xs); color: var(--ink-3); }
 .lab-line-meta strong { color: var(--ink-2); }
 .lab-text { font-size: var(--t-lg); line-height: 2; overflow-wrap: anywhere; }
-.lab-line.dropped_not_hindi .lab-text, .lab-line.dropped_duplicate .lab-text { opacity: 0.7; }
-.muted-text { color: var(--ink-2); }
+.lab-line.dropped_not_hindi, .lab-line.dropped_duplicate { background: var(--surface-2); }
+.muted-text { color: var(--ink); }
 .raw-token { display: inline-block; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: 0 var(--s2); margin: 2px var(--s2) 2px 0; background: var(--surface); }
 .compare-table td { min-width: 9rem; }
 .mini-bar { display: block; height: 8px; max-width: 100%; background: var(--context); margin-bottom: 4px; border-radius: 1px; min-width: 1px; }
@@ -722,7 +722,11 @@ form.panel .seg label { flex: 1; text-align: center; }
 .seg-text { margin: 0 0 var(--s2); font-size: var(--t-lg); line-height: 2.1; overflow-wrap: anywhere; }
 .seg-mark { display: inline-block; vertical-align: -0.2em; width: 10px; height: 1.35em; margin: 0 3px; padding: 0; border-radius: 1px; cursor: pointer;
   border: 2px solid var(--ink); background: var(--ink); }
-.seg-mark.no { background: transparent; border-color: var(--context-strong); border-style: dashed; }
+/* decision markers: a 10px bar inside a 24px-wide button, so the tap target meets WCAG 2.5.8 */
+button.seg-hit { width: 24px; height: 1.6em; margin: 0 -4px; border: 0; background: transparent; vertical-align: -0.3em; display: inline-flex; justify-content: center; align-items: center; }
+button.seg-hit .seg-bar { display: block; width: 10px; height: 1.35em; border-radius: 1px; border: 2px solid var(--ink); background: var(--ink); }
+button.seg-hit.no .seg-bar { background: transparent; border-color: var(--context-strong); border-style: dashed; }
+.seg-mark.no:not(.seg-hit) { background: transparent; border-color: var(--context-strong); border-style: dashed; }
 .seg-mark.naive { background: var(--context-strong); border-color: var(--context-strong); width: 6px; cursor: default; }
 .seg-mark.static { cursor: default; }
 .seg-mark.end { opacity: 0.55; }
@@ -778,3 +782,9 @@ button.seg-mark:focus-visible { outline: 3px solid var(--focus); outline-offset:
 .deeper { margin: 0 0 var(--s3); padding: var(--s2) var(--s3); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); color: var(--ink-2); }
 .method-list { padding-left: 1.4em; margin: var(--s3) 0; }
 .method-list li + li { margin-top: var(--s1); }
+
+.brand:focus-visible { outline: 3px solid var(--board); outline-offset: 3px; }
+.word-cell .word-link { display: block; width: 100%; min-height: 28px; text-align: left; }
+.sentences-list li.differs { padding-inline: var(--s2); margin-inline: calc(-1 * var(--s2)); }
+.figure > .table-wrap { border-color: var(--rule); }
+#lab-count.over { color: var(--danger); font-weight: 600; }
