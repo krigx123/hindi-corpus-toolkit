@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { Icon, Skeleton } from "./components/ui";
+import { useTheme, type ThemeChoice } from "./lib/theme";
 import { ResultsProvider, useResults } from "./lib/useResults";
 import Overview from "./pages/Overview";
 
@@ -21,16 +22,28 @@ function Shell() {
   const loc = useLocation();
   const [open, setOpen] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
-  const first = useRef(true);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const shownPath = useRef(loc.pathname);
+  const [theme, setTheme] = useTheme();
   useEffect(() => {
     setOpen(false);
     const item = NAV.find((n) => n.to === loc.pathname);
     document.title = `${item ? item.title + " · " : ""}Hindi Corpus Toolkit`;
-    if (first.current) { first.current = false; return; }
+    // only after a real navigation (not on first load, and not on React's dev double-run of effects)
+    if (shownPath.current === loc.pathname) return;
+    shownPath.current = loc.pathname;
     // move focus to the new page's heading for keyboard and screen-reader users
     requestAnimationFrame(() => (mainRef.current?.querySelector("h1") as HTMLElement | null)?.focus?.());
     window.scrollTo(0, 0);
   }, [loc.pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); toggleRef.current?.focus(); } };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+  const nextTheme: Record<ThemeChoice, ThemeChoice> = { auto: "light", light: "dark", dark: "auto" };
+  const themeName: Record<ThemeChoice, string> = { auto: "Auto", light: "Light", dark: "Dark" };
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
@@ -40,7 +53,7 @@ function Shell() {
             <span className="hi-line" lang="hi">हिन्दी कॉर्पस टूलकिट</span>
             <span className="en-line">Hindi Corpus Toolkit</span>
           </NavLink>
-          <button className="nav-toggle" type="button" aria-expanded={open} aria-controls="site-nav" onClick={() => setOpen((o) => !o)}>
+          <button ref={toggleRef} className="nav-toggle" type="button" aria-expanded={open} aria-controls="site-nav" onClick={() => setOpen((o) => !o)}>
             <Icon name={open ? "close" : "menu"} /> Menu
           </button>
           <nav id="site-nav" className={`nav${open ? " open" : ""}`} aria-label="Main">
@@ -48,6 +61,10 @@ function Shell() {
               <NavLink key={n.to} to={n.to} end={n.to === "/"}>{n.label}</NavLink>
             ))}
           </nav>
+          <button type="button" className="theme-toggle" onClick={() => setTheme(nextTheme[theme])}
+            aria-label={`Colour theme: ${themeName[theme]}. Switch to ${themeName[nextTheme[theme]]}`} title="Light for a projector in a lit room">
+            Theme: {themeName[theme]}
+          </button>
         </div>
       </header>
       <main id="main" ref={mainRef} tabIndex={-1}>

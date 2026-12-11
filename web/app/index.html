@@ -7,6 +7,14 @@
     <meta name="description" content="Hindi Corpus Toolkit: clean and analyse Hindi text, and see how Hindi newsrooms write (Phase 2: reading the newsroom, not the news)." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Hindi Corpus Toolkit</title>
+      <script>
+      /* theme before first paint: saved choice, else the OS setting (see src/lib/theme.ts) */
+      (function () {
+        var c = null; try { c = localStorage.getItem("hct-theme"); } catch (e) {}
+        var dark = c === "dark" || (c !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
