@@ -128,7 +128,7 @@ Read this section first when resuming the Phase 1 work. Brief: give Phase 1 the 
 | critique (dual: design review 28/40 + detector/browser audit) → fixes (polish) | done |
 | screenshots web/screenshots/phase1 (8 screens × 1440/390 × light/dark), docs, PHASE1_REPORT.md | done |
 | `--serve` offline check of the new stations | done |
-| second critique after polish | in progress |
+| second critique after polish (33/40) and its 7 fixes; screenshots refreshed | done |
 
 ## Shape: information architecture (Impeccable shape, answered from the brief)
 - **Two chapters, drawn as two railway lines.** Top bar: Overview · Phase 1: the corpus · Phase 2: the finding · Methods. Inside a chapter, a "line strip" under the top bar shows its stations in order, with the current one on the board-yellow plate:

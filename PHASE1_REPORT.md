@@ -115,6 +115,11 @@ Before you start, run `python web/dev.py --serve` and set **Theme: Light** in th
 8. **Shortcut audit (45 s).** The blue "Orthography only" bar is 92.0%. The BBC Social section is flagged fake 25%. The live detector calls a real BBC headline Fake, 99.0%.
 9. **Methods (15 s, if asked).** The Phase 1 method and limitations, then the Phase 2 tests and variance.
 
-## 6. Second critique
+## 6. Critique rounds
 
-Its results are added here once it finishes.
+| Round | Method | Nielsen | Result |
+| --- | --- | --- | --- |
+| 1 | Two isolated reviewers: a design review (A), and a detector, browser and technical audit (B) | 28/40 | 23 design findings, about 12 audit findings. Fixed: station footers on Phase 2, the phone strip centring the current stop, Overview stops naming their stations, Corpus leading with the waterfall, data-backed copy, splitter scores as 0–1, typo spellings no longer tagging a group, word-breaker states, the lab's zero-width note, one Hindi title style, the slider's PageDown and End, the brand focus ring, 24px boundary targets, readable dropped lines, Lengths headings, context grey at 3:1, the lab length counter. |
+| 2 | One reviewer, plus the detector on source and on the seven key routes | 33/40 | No console errors, overflow, contrast failures or Devanagari problems. 7 small findings, all fixed: the empty lab keeps its rules with an empty-state line (and dims a stale result over the limit); Phase 2 cards name their stations and Transfer points to Methods; the Phase 2 line ends at a dashed "End of the line: Methods" terminus; the phone strip fades only the edges that have more line; bars and values share a row in the lab's comparison table, with "1 type" in the singular; the code-point histogram labels its bars; shorter captions; padded term chips and station links. |
+
+Detector advisories left as they are, all documented in DESIGN.md: the plate inside its panel, a table inside a figure, the dashed convention underlines read as "stripes", and the convention swatches read as an "AI palette".

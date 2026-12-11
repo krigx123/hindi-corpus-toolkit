@@ -797,9 +797,25 @@ button.seg-mark:focus-visible { outline: 3px solid var(--focus); outline-offset:
   .nav { align-items: stretch; }
   .nav a { text-align: left; }
   /* the line continues off-screen: fade its right edge so the strip reads as scrollable */
-  .chapter-line { mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent); padding-right: 2.5rem; }
+  .chapter-line.fade-r { mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent); }
+  .chapter-line.fade-l { mask-image: linear-gradient(to right, transparent, #000 2.5rem); }
+  .chapter-line.fade-l.fade-r { mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent); }
 }
 .compare-table td .num { display: block; text-align: right; }
 .compare-table td .xs { display: block; text-align: right; }
 .th-note { display: block; font-weight: 400; color: var(--ink-3); }
 .station .st-on { font-size: var(--t-xs); color: var(--ink-3); margin-top: var(--s2); }
+
+/* critique round 2 */
+.is-stale-block { opacity: 0.45; pointer-events: none; }
+.bar-cell { display: flex; align-items: center; gap: var(--s2); }
+.mini-track { flex: 1; min-width: 4rem; }
+.mini-track .mini-bar { margin: 0; }
+.bar-count { display: block; text-align: right; }
+.compare-table td .num { display: inline; min-width: 3.4rem; text-align: right; }
+.chapter-line li.terminus .cs-stop { border-color: var(--context-strong); border-style: dashed; }
+.chapter-line li.terminus .cs-en, .chapter-line li.terminus .cs-hi { color: var(--ink-3); }
+.chapter-line li.terminus::before { background: repeating-linear-gradient(90deg, var(--finding) 0 6px, transparent 6px 10px); }
+.figure .caption, .section-head p { max-width: min(var(--measure), 34rem); }
+.term-list li { padding-block: 3px; }
+.station .st-on a { display: inline-block; padding-block: 3px; }

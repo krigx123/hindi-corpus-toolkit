@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { neighbours, type Chapter } from "../lib/routes";
 import { Icon } from "./ui";
@@ -6,16 +6,24 @@ import { Icon } from "./ui";
 /** The chapter's stations as a short railway line under the top bar; "you are here" on the yellow plate. */
 export function ChapterStrip({ chapter, path }: { chapter: Chapter; path: string }) {
   const line = useRef<HTMLOListElement>(null);
-  // on a phone the line scrolls sideways: bring "you are here" into view
+  const [fade, setFade] = useState("");
+  // on a phone the line scrolls sideways: bring "you are here" into view, and fade only the edges with more line
   useEffect(() => {
-    const ol = line.current, here = ol?.querySelector<HTMLElement>("li.here");
-    if (ol && here && ol.scrollWidth > ol.clientWidth) ol.scrollLeft = here.offsetLeft - (ol.clientWidth - here.offsetWidth) / 2;
+    const ol = line.current;
+    if (!ol) return;
+    const here = ol.querySelector<HTMLElement>("li.here");
+    if (here && ol.scrollWidth > ol.clientWidth) ol.scrollLeft = here.offsetLeft - (ol.clientWidth - here.offsetWidth) / 2;
+    const upd = () => setFade(`${ol.scrollLeft > 2 ? " fade-l" : ""}${ol.scrollLeft + ol.clientWidth < ol.scrollWidth - 2 ? " fade-r" : ""}`);
+    upd();
+    ol.addEventListener("scroll", upd, { passive: true });
+    window.addEventListener("resize", upd);
+    return () => { ol.removeEventListener("scroll", upd); window.removeEventListener("resize", upd); };
   }, [path]);
   return (
     <nav className={`chapter-strip ${chapter.id}`} aria-label={`${chapter.label}: stations`}>
       <div className="chapter-inner">
         <p className="chapter-name"><span lang="hi">{chapter.hi}</span><span>{chapter.label}</span></p>
-        <ol className="chapter-line" ref={line}>
+        <ol className={`chapter-line${fade}`} ref={line}>
           {chapter.stations.map((s) => (
             <li key={s.to} className={s.to === path ? "here" : undefined}>
               <NavLink to={s.to} end>
@@ -25,6 +33,11 @@ export function ChapterStrip({ chapter, path }: { chapter: Chapter; path: string
               </NavLink>
             </li>
           ))}
+          {chapter.id === "p2" && (
+            <li className="terminus">
+              <Link to="/methods"><span className="cs-stop" aria-hidden="true" /><span className="cs-hi" lang="hi">अंतिम स्टेशन</span><span className="cs-en">End of the line: Methods</span></Link>
+            </li>
+          )}
         </ol>
       </div>
     </nav>

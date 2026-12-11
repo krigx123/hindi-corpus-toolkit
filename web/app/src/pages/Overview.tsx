@@ -104,9 +104,8 @@ function Row({ label, stations, turn }: { label: string; stations: Station[]; tu
             <p className="figure-num">{s.figure}{s.unit && <small>{s.unit}</small>}</p>
             <p>{s.text}</p>
             <Link className="go" to={s.to}>{s.go} <Icon name="arrow" size={14} /></Link>
-            {s.covers.length > 1 && (
-              <p className="st-on">Stations: {s.covers.map((to, i) => <span key={to}>{i > 0 && " · "}<Link to={to}>{STATION_NAME[to]}</Link></span>)}</p>
-            )}
+            <p className="st-on">{s.covers.length ? <>{s.covers.length > 1 ? "Stations" : "Station"}: {s.covers.map((to, i) => <span key={to}>{i > 0 && " · "}<Link to={to}>{STATION_NAME[to]}</Link></span>)}</>
+              : <>Told in <Link to="/methods">Methods and data</Link></>}</p>
           </li>
         ))}
       </ol>

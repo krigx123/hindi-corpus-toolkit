@@ -57,7 +57,12 @@ export default function Cleaning() {
     if (v === "every") setText(EVERY_RULE);
     else if (v !== "own") { const a = articles.find((x) => x.id === v); if (a) setText(a.text); }
   };
-  const rules = res?.rules ?? [];
+  const [lastRules, setLastRules] = useState<CleanResult["rules"]>([]);
+  useEffect(() => { if (res) setLastRules(res.rules); }, [res]);
+  const empty = !text.trim();
+  const tooLong = text.length > LAB_LIMIT;
+  // with no text, keep the rule names (counts shown as "–") instead of a loading shimmer
+  const rules = res?.rules ?? lastRules.map((r) => ({ ...r, changes: 0 }));
   const stepIdx = rules.findIndex((r) => r.key === step);
   const cur = rules[stepIdx];
 
@@ -69,7 +74,7 @@ export default function Cleaning() {
       <div className="grid-lab">
         <aside className="panel lab-rules sticky" aria-labelledby="rules-h">
           <h2 id="rules-h" className="panel-title">The rules, in the order they run</h2>
-          {!res && <Skeleton h="18rem" />}
+          {!res && !lastRules.length && <Skeleton h="18rem" />}
           <ol className="rule-list">
             {rules.map((r, i) => (
               <li key={r.key} className={`${r.key === step ? "current" : ""}${r.enabled ? "" : " off"}`}>
@@ -80,7 +85,7 @@ export default function Cleaning() {
                 </label>
                 <button type="button" className="rule-count linklike" onClick={() => { setStep(r.key); setView("step"); }}
                   aria-label={`${r.label}: ${r.enabled ? `${r.changes} changes` : "off"}. Show this step`}>
-                  {r.enabled ? (r.changes ? `${int(r.changes)} change${r.changes === 1 ? "" : "s"}` : "no change") : "off"}
+                  {!res ? "–" : r.enabled ? (r.changes ? `${int(r.changes)} change${r.changes === 1 ? "" : "s"}` : "no change") : "off"}
                 </button>
               </li>
             ))}
@@ -125,9 +130,10 @@ export default function Cleaning() {
             )}
           </section>
           {error != null && <ErrorNote error={error} title="The lab could not clean this text" />}
+          {empty && <p className="panel small muted">Type or paste a line above to see each rule work on it, or pick a starting text.</p>}
 
           {res && (
-            <section aria-labelledby="lab-out-h">
+            <section aria-labelledby="lab-out-h" className={tooLong ? "is-stale-block" : undefined} aria-hidden={tooLong || undefined}>
               <div className="section-head reading-head">
                 <h2 id="lab-out-h" style={{ fontSize: "var(--t-lg)" }}>{view === "step" && cur ? `Step ${stepIdx + 1}: ${cur.label}` : "Raw → clean, all steps"}</h2>
                 <Segmented label="Show" hideLabel value={view} onChange={setView} options={[{ value: "step", label: "One step" }, { value: "all", label: "All steps" }]} />
@@ -243,8 +249,9 @@ function NoiseCompare({ res }: { res: CleanResult }) {
               return (
                 <tr key={k} className={k === "devanagari_word" ? "is-finding" : undefined}>
                   <th scope="row">{m?.label ?? corpus?.[k]?.label ?? k}</th>
-                  <td><span className="mini-bar finding" style={{ width: `${a * 100}%` }} /><span className="num">{pct(a)}</span><span className="xs muted">{int(m?.[unit] ?? 0)} {unit}</span></td>
-                  <td><span className="mini-bar" style={{ width: `${b * 100}%` }} /><span className="num">{pct(b)}</span></td>
+                  <td><span className="bar-cell"><span className="mini-track"><span className="mini-bar finding" style={{ width: `${a * 100}%` }} /></span><span className="num">{pct(a)}</span></span>
+                    <span className="xs muted bar-count">{int(m?.[unit] ?? 0)} {(m?.[unit] ?? 0) === 1 ? unit.slice(0, -1) : unit}</span></td>
+                  <td><span className="bar-cell"><span className="mini-track"><span className="mini-bar" style={{ width: `${b * 100}%` }} /></span><span className="num">{pct(b)}</span></span></td>
                   <td className="hi small" lang="hi">{m?.examples.slice(0, 4).map(([w]) => w).join("   ")}</td>
                 </tr>
               );

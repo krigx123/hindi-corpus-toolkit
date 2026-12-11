@@ -126,8 +126,8 @@ function WordLengths({ p }: { p: Json }) {
             yFormat={(v) => `${Math.round(v)}%`} xLabel="aksharas" yLabel="share of words" height={240} />
         </Figure>
         <Figure title={<span>In code points (mean {dec(m[`${unit}_codepoints`], 2)})</span>}
-          table={<HistTable bins={bins("codepoints", 16)} />}>
-          <Histogram ariaLabel={`Word length in code points, ${unit === "tokens" ? "running words" : "distinct words"}`} bins={bins("codepoints", 16)}
+          table={<HistTable bins={bins("codepoints", 11)} />}>
+          <Histogram ariaLabel={`Word length in code points, ${unit === "tokens" ? "running words" : "distinct words"}`} bins={bins("codepoints", 11)}
             yFormat={(v) => `${Math.round(v)}%`} xLabel="code points" yLabel="share of words" height={240} finding={false} />
         </Figure>
       </div>
