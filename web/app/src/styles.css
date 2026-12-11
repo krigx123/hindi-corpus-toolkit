@@ -709,3 +709,31 @@ form.panel .seg label { flex: 1; text-align: center; }
 .compare-table td { min-width: 9rem; }
 .mini-bar { display: block; height: 8px; max-width: 100%; background: var(--context); margin-bottom: 4px; border-radius: 1px; min-width: 1px; }
 .mini-bar.finding { background: var(--finding); }
+
+/* ---------------------------------------------------------------- sentence splitter */
+.gallery { margin-top: var(--s3); }
+.seg-compare { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s5); }
+@media (max-width: 800px) { .seg-compare { grid-template-columns: minmax(0, 1fr); } }
+.seg-col { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); padding: var(--s3) var(--s4); }
+.seg-col.naive { background: var(--surface-2); }
+.seg-col-head { margin: 0 0 var(--s2); font-size: var(--t-sm); display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); align-items: baseline; }
+.seg-col-head .num { margin-left: auto; font-weight: 650; }
+.seg-text { margin: 0 0 var(--s2); font-size: var(--t-lg); line-height: 2.1; overflow-wrap: anywhere; }
+.seg-mark { display: inline-block; vertical-align: -0.2em; width: 10px; height: 1.35em; margin: 0 3px; padding: 0; border-radius: 1px; cursor: pointer;
+  border: 2px solid var(--ink); background: var(--ink); }
+.seg-mark.no { background: transparent; border-color: var(--context-strong); border-style: dashed; }
+.seg-mark.naive { background: var(--context-strong); border-color: var(--context-strong); width: 6px; cursor: default; }
+.seg-mark.static { cursor: default; }
+.seg-mark.end { opacity: 0.55; }
+button.seg-mark:hover { outline: 2px solid var(--finding); outline-offset: 1px; }
+button.seg-mark:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.seg-mark.on { outline: 3px solid var(--finding); outline-offset: 2px; }
+.seg-legend .seg-mark { height: 1em; margin: 0; }
+.rule-panel { margin: var(--s3) 0 var(--s2); padding: var(--s3) var(--s4); border: 1px solid var(--rule-strong); border-radius: var(--radius); background: var(--surface); font-size: var(--t-md); min-height: 3.2rem; }
+.rule-panel p { margin: 0; }
+.rule-panel .seg-mark { height: 1em; margin: 0 var(--s2) 0 0; }
+.sentences-list { margin: 0; padding-left: 1.6em; font-size: var(--t-md); line-height: 1.9; }
+.sentences-list li.differs { background: var(--finding-tint); }
+.error-cases { display: grid; gap: var(--s4); }
+.error-case { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); padding: var(--s3) var(--s4); }
+.error-kind { margin: 0 0 var(--s2); font-size: var(--t-sm); font-weight: 650; color: var(--ink-2); }
