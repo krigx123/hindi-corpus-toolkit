@@ -737,3 +737,26 @@ button.seg-mark:focus-visible { outline: 3px solid var(--focus); outline-offset:
 .error-cases { display: grid; gap: var(--s4); }
 .error-case { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); padding: var(--s3) var(--s4); }
 .error-kind { margin: 0 0 var(--s2); font-size: var(--t-sm); font-weight: 650; color: var(--ink-2); }
+
+/* ---------------------------------------------------------------- vocabulary */
+.cov-readout { margin-bottom: var(--s2); }
+.cov-readout p { margin: 0; }
+.cov-readout p:first-child { font-size: var(--t-lg); }
+.finding-text { color: var(--finding); }
+.chart .cursor-line { stroke: var(--ink); stroke-width: 1.5; }
+.chart .grid.ref { stroke: var(--ink-3); }
+.chart .cursor-dot { fill: var(--board); stroke: var(--ink); stroke-width: 2.5; cursor: grab; }
+.chart .cursor-dot:focus-visible { outline: none; stroke: var(--focus); stroke-width: 4; }
+.chart .axis-label { fill: var(--ink-2); font-size: 13px; }
+.coverage-explorer { cursor: crosshair; user-select: none; }
+.ws-grid { align-items: start; }
+.ws-list { max-height: 30rem; overflow-y: auto; }
+.word-link { font-size: var(--t-md); }
+.word-card .wc-word { margin: 0 0 var(--s3); font-size: var(--t-3xl); font-weight: 650; line-height: 1.5; }
+.wc-kv { grid-template-columns: auto auto; justify-content: start; column-gap: var(--s5); }
+.akshara-row { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s2); }
+.akshara { font-size: var(--t-2xl); line-height: 1.6; padding: 0 var(--s3); border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--surface-2); min-width: 2.6rem; text-align: center; }
+.codepoint-row { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s2); }
+.cp { display: inline-flex; flex-direction: column; align-items: center; border: 1px solid var(--rule); border-radius: var(--radius-sm); padding: 2px var(--s2); min-width: 3.4rem; }
+.cp-char { font-size: var(--t-lg); line-height: 1.7; }
+.cp-code { font-size: var(--t-xs); color: var(--ink-3); font-variant-numeric: tabular-nums; }
