@@ -19,7 +19,9 @@ export default function Overview() {
   return (
     <div className="page">
       <PageHead hi="ख़बर नहीं, न्यूज़रूम पढ़ना" title="Reading the newsroom, not the news"
-        lede={<>How a newsroom spells and punctuates Hindi identifies it, and a Hindi fake-news benchmark can be solved without reading the news.</>}>
+        lede={data
+          ? <>How a newsroom spells and punctuates Hindi identifies it (<strong>{pct(data.phase2.part1_fingerprint.ortho_gbm.test.accuracy)}</strong> of articles, from spelling alone), and a Hindi fake-news benchmark falls to a probe that reads no words (<strong>{pct(data.phase2.part2_shortcut_audit.probe_orthography_only.all.accuracy)}</strong>).</>
+          : <>How a newsroom spells and punctuates Hindi identifies it, and a Hindi fake-news benchmark can be solved without reading the news.</>}>
         <div className="actions">
           <Link className="btn primary" to="/lens">Try the Orthography lens <Icon name="arrow" /></Link>
           <Link className="btn" to="/audit">See the shortcut audit</Link>

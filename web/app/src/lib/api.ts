@@ -31,7 +31,7 @@ export type AnalyzeResult = {
 
 export type Segment = { text: string; kinds: string[]; hidden?: string[] };
 export type Prob = { publisher: string; name_hi: string; name_en: string; p: number };
-export type Driver = { feature: string; label: string; unit: string; value: number; typical: number; effect: number };
+export type Driver = { feature: string; label: string; unit: string; value: number | null; typical: number | null; effect: number };
 export type LensResult = {
   n_words: number; n_chars: number;
   segments: Segment[];

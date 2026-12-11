@@ -282,7 +282,9 @@ def _publisher_prediction(raw: str) -> dict | None:
     drops = proba[best] - m.predict_proba(X)[:, best]
     order = np.argsort(-drops)
     drivers = [{"feature": FEATURES[j], "label": FEATURE_LABELS[FEATURES[j]][0], "unit": FEATURE_LABELS[FEATURES[j]][1],
-                "value": float(x[0, j]), "typical": float(b["typical"][j]), "effect": round(float(drops[j]), 4)}
+                "value": None if x[0, j] < 0 else float(x[0, j]),
+                # -1 means the text never has the choice (e.g. no ज/ज़ at all): report it as absent
+                "typical": None if b["typical"][j] < 0 else float(b["typical"][j]), "effect": round(float(drops[j]), 4)}
                for j in order[:6] if drops[j] > 0.005]
     return {"publisher": classes[best], "name_hi": PUBLISHERS[classes[best]][0], "name_en": PUBLISHERS[classes[best]][1],
             "probabilities": [{"publisher": c, "name_hi": PUBLISHERS[c][0], "name_en": PUBLISHERS[c][1],

@@ -238,7 +238,10 @@ function TryDetector({ examples }: { examples: string[] }) {
         <div className="stack" aria-live="polite" style={{ opacity: busy ? 0.7 : 1, transition: "opacity 150ms" }}>
           {err != null && <ErrorNote error={err} title="The detector is not available" />}
           {!res && err == null && <div className="verdict-empty">{text.trim() ? "Reading…" : "Type or pick a headline to see the verdict."}</div>}
-          {res && (
+          {res && res.n_words < 3 && (
+            <div className="verdict-empty">Not enough Hindi to judge: {res.n_words === 0 ? "no Devanagari words found" : `only ${res.n_words} Devanagari word${res.n_words === 1 ? "" : "s"}`}. The detector was trained on Hindi news.</div>
+          )}
+          {res && res.n_words >= 3 && (
             <>
               <div className="verdict">
                 {(["raw", "normalised"] as const).map((k) => (

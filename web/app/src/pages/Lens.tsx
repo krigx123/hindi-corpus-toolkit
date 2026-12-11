@@ -13,6 +13,7 @@ import { useDebounced } from "../lib/useDebounced";
 
 export const TEST_WORDS = "फ़िल्म हिन्दी यहाँ क्षत्रिय पोस्‍ट";
 const MIN_WORDS = 25;           // below this the paper's model is barely above chance (see snippet_length)
+const FIRM_WORDS = 100;         // the paper needs about this many words for a reliable guess
 const REPLAY_STEPS = [5, 10, 15, 20, 25, 35, 50, 75, 100, 150, 200, 300, 400];
 
 type Hist = { words: number; p: number; publisher: string };
@@ -42,6 +43,8 @@ export default function Lens() {
   const lastText = useRef("");
   const replayStop = useRef(false);
   const firmRef = useRef<HTMLElement>(null);
+  const readingRef = useRef<HTMLDivElement>(null);
+  const [hold, setHold] = useState<number | null>(null);
   const debounced = useDebounced(text, 280);
   const replaying = replay != null;
 
@@ -82,8 +85,9 @@ export default function Lens() {
     const full = text;
     const total = res?.n_words ?? 0;
     const steps = [...REPLAY_STEPS.filter((s) => s < total), total];
-    replayStop.current = false; setHist([]); lastText.current = "";
-    firmRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    replayStop.current = false; setHist([]); lastText.current = ""; setSpotlight(null);
+    // keep the page height steady while the text is cut short, so nothing jumps on a projector
+    if (readingRef.current) setHold(readingRef.current.offsetHeight);
     for (let i = 0; i < steps.length; i++) {
       if (replayStop.current) break;
       setReplay({ step: i + 1, of: steps.length, words: steps[i] });
@@ -94,13 +98,13 @@ export default function Lens() {
       } catch (e) { setError(e); break; }
       await new Promise((ok) => setTimeout(ok, 420));
     }
-    setReplay(null);
+    setReplay(null); setHold(null);
     lastText.current = full;
   }
 
   const pick = (id: string) => {
     touched.current = true;
-    setArticleId(id);
+    setArticleId(id); setSpotlight(null);
     const a = articles.find((x) => x.id === id);
     if (a) { setText(a.text); setHist([]); lastText.current = ""; }
   };
@@ -133,8 +137,8 @@ export default function Lens() {
                 </select>
               </div>
               <div className="row" style={{ alignSelf: "end" }}>
-                <button className="btn" type="button" onClick={() => { touched.current = true; setText(TEST_WORDS); setArticleId(""); setHist([]); }}>Test words</button>
-                <button className="btn" type="button" onClick={() => { touched.current = true; setText(""); setArticleId(""); setHist([]); lastText.current = ""; }}>Clear</button>
+                <button className="btn" type="button" onClick={() => { touched.current = true; setText(TEST_WORDS); setArticleId(""); setHist([]); setSpotlight(null); }}>Test words</button>
+                <button className="btn" type="button" onClick={() => { touched.current = true; setText(""); setArticleId(""); setHist([]); setSpotlight(null); lastText.current = ""; }}>Clear</button>
               </div>
             </div>
             <div className="field">
@@ -145,6 +149,13 @@ export default function Lens() {
           </section>
 
           {error != null && <ErrorNote error={error} title="The lens could not read this text" />}
+          {res?.prediction && res.n_words >= MIN_GUESS && (
+            <a className="pred-summary" href="#pred-h">
+              Predicted: <strong>{res.prediction.name_en}</strong> {prob(res.prediction.probabilities[0].p)}
+              {article?.publisher && <> · actual {article.name_en} {article.publisher === res.prediction.publisher ? "· correct" : "· missed"}</>}
+              <span aria-hidden="true"> ↓</span>
+            </a>
+          )}
 
           <section aria-labelledby="reading-h">
             <div className="section-head reading-head">
@@ -161,7 +172,7 @@ export default function Lens() {
             </div>
             {res && view === "marks" && <MarkChips counts={res.mark_counts} spotlight={spotlight} setSpotlight={setSpotlight} />}
             {res ? (
-              <div className={`reading${stale ? " is-stale" : ""}`} lang="hi" tabIndex={0} aria-label={view === "marks" ? "Text with orthographic conventions marked" : "Text with normalisation changes"}>
+              <div ref={readingRef} style={hold ? { minHeight: hold } : undefined} className={`reading${stale ? " is-stale" : ""}`} lang="hi" tabIndex={0} aria-label={view === "marks" ? "Text with orthographic conventions marked" : "Text with normalisation changes"}>
                 {view === "marks" ? <MarkedText segments={res.segments} spotlight={spotlight} /> : <DiffText ops={res.diff} />}
               </div>
             ) : !text.trim() ? (
@@ -227,7 +238,8 @@ function Prediction({ res, stale, article }: { res: LensResult | null; stale: bo
   const p = res.prediction;
   const top = p.probabilities[0];
   const tooLittle = res.n_words < MIN_GUESS;
-  const tentative = !tooLittle && res.n_words < MIN_WORDS;
+  const tentative = !tooLittle && res.n_words < FIRM_WORDS;
+  const reach = res.snippet_length.filter((x) => x.words <= res.n_words).at(-1);
   const truth = article?.publisher && !tooLittle ? article : null;
   return (
     <section className="panel" aria-labelledby="pred-h" style={{ opacity: stale ? 0.8 : 1, transition: "opacity 150ms ease-out" }}>
@@ -239,10 +251,11 @@ function Prediction({ res, stale, article }: { res: LensResult | null; stale: bo
         </div>
       ) : (
         <div className={`plate${tentative ? " is-tentative" : ""}`} aria-live="polite">
-          {tentative && <div className="plate-flag">Early guess, {res.n_words} words</div>}
+          {tentative && <div className="plate-flag">Early guess: {res.n_words} words, under {FIRM_WORDS}</div>}
           <div className="plate-hi" lang="hi">{p.name_hi}</div>
           <div className="plate-en">{p.name_en}</div>
-          <div className="plate-meta"><span>probability</span><strong>{prob(top.p)}</strong></div>
+          <div className="plate-meta"><span>model confidence</span><strong>{prob(top.p)}</strong></div>
+          {reach && <div className="plate-meta plate-reach"><span>paper’s model right at {reach.words} words</span><strong>{pct(reach.accuracy)}</strong></div>}
           {truth && (
             <div className="plate-meta plate-truth">
               <span>actual publisher</span>
@@ -251,7 +264,7 @@ function Prediction({ res, stale, article }: { res: LensResult | null; stale: bo
           )}
         </div>
       )}
-      {tentative && <p className="small" style={{ marginTop: "var(--s2)" }}>Below {MIN_WORDS} words the paper’s model is close to chance. Keep adding text.</p>}
+      {tentative && <p className="small" style={{ marginTop: "var(--s2)" }}>{res.n_words < MIN_WORDS ? `Below ${MIN_WORDS} words the paper’s model is close to chance.` : `The paper needs about ${FIRM_WORDS} words for a reliable guess.`} Confidence is not accuracy: keep adding text.</p>}
       {!tooLittle && (
         <div className="pbars" style={{ marginTop: "var(--s4)" }} role="list" aria-label="Probability for each publisher">
           {p.probabilities.map((q, i) => (
@@ -275,6 +288,9 @@ const Firming = forwardRef<HTMLElement, { res: LensResult; hist: Hist[]; replay:
   const reach = res.snippet_length.filter((s) => s.words <= res.n_words).at(-1);
   const h100 = res.snippet_length.find((s) => s.words === 100);
   const mine = hist.filter((h) => h.words >= 5).map((h) => [Math.min(h.words, 1000), h.p] as [number, number]);
+  // drop paper labels that would sit on this text's final label (log-x distance, value distance)
+  const last = mine.at(-1);
+  const paperLabels = paper.filter(([w, acc]) => !(last && Math.abs(Math.log(w / last[0])) < 0.45 && Math.abs(acc - last[1]) < 0.2)).map(([w]) => w);
   return (
     <section className="panel" aria-labelledby="firm-h" ref={ref}>
       <div className="row" style={{ justifyContent: "space-between", marginBottom: "var(--s2)" }}>
@@ -292,7 +308,7 @@ const Firming = forwardRef<HTMLElement, { res: LensResult; hist: Hist[]; replay:
         height={300} width={400}
         ariaLabel={`Paper: accuracy by words seen${h100 ? `, ${pct(h100.accuracy)} at 100 words` : ""}. This text: probability of the leading publisher, ${pct(res.prediction!.probabilities[0].p)} at ${res.n_words} words.`}
         series={[
-          { name: "paper accuracy", points: paper, labelPoints: true, dashed: true },
+          { name: "paper accuracy", points: paper, labelPoints: true, dashed: true, labelAt: paperLabels },
           ...(mine.length ? [{ name: "this text", points: mine, finding: true, labelPoints: mine.length < 3, labelLast: true }] : []),
         ]}
         x={{ scale: "log", domain: [5, 1000], ticks: [10, 25, 100, 400], format: (v) => String(v), label: "words read" }}
@@ -360,7 +376,7 @@ function Drivers({ res }: { res: LensResult }) {
             <table className="timetable">
               <thead><tr><th>Feature</th><th className="n">This text</th><th className="n">Typical</th><th>Unit</th><th className="n">Drop (percentage points)</th></tr></thead>
               <tbody>{p.drivers.map((d) => (
-                <tr key={d.feature}><th scope="row">{d.label}</th><td className="n">{dec(d.value)}</td><td className="n">{dec(d.typical)}</td><td>{d.unit}</td><td className="n">{pts(d.effect)}</td></tr>
+                <tr key={d.feature}><th scope="row">{d.label}</th><td className="n">{d.value == null ? "absent" : dec(d.value)}</td><td className="n">{d.typical == null ? "absent" : dec(d.typical)}</td><td>{d.unit}</td><td className="n">{pts(d.effect)}</td></tr>
               ))}</tbody>
             </table>
           </div>
@@ -368,7 +384,7 @@ function Drivers({ res }: { res: LensResult }) {
         <HBars ariaLabel={`Features that drove the prediction of ${p.name_en}`} format={(v) => pts(v)} labelWidth="18rem"
           rows={p.drivers.map((d, i) => ({
             key: d.feature, finding: i === 0, value: d.effect, label: d.label,
-            sub: <>this text {dec(d.value)} · typical {dec(d.typical)} <span className="muted">({d.unit})</span></>,
+            sub: <>this text {d.value == null ? "absent" : dec(d.value)} · typical {d.typical == null ? "absent" : dec(d.typical)} <span className="muted">({d.unit})</span></>,
           }))} />
       </Figure>
     </section>
