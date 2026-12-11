@@ -27,22 +27,32 @@ Run every command from the repository root.
 
 ### First time only
 
-Create the project environment, if you don't have it yet:
+Check whether the project environment already exists:
 
 ```powershell
-py -3.13 -m venv $HOME\.venvs\nlp
+Test-Path $HOME\.venvs\nlp\Scripts\python.exe
+```
+
+If that prints `False`, create it with uv. uv downloads its own Python 3.13, so this works even if only Python 3.14 is installed:
+
+```powershell
+python -m pip install uv
+```
+
+```powershell
+python -m uv venv --python 3.13 $HOME\.venvs\nlp
+```
+
+Install the Python packages into it. Do this before activating, so `python` is still your system Python, which has uv (a uv environment has no pip of its own):
+
+```powershell
+python -m uv pip install --python $HOME\.venvs\nlp -r web/requirements.txt -r web/requirements-models.txt
 ```
 
 Activate it:
 
 ```powershell
 & $HOME\.venvs\nlp\Scripts\Activate.ps1
-```
-
-Install the Python packages:
-
-```powershell
-python -m pip install -r web/requirements.txt -r web/requirements-models.txt
 ```
 
 Build the datasets and export the models. This takes about 10 minutes and downloads about 250 MB:

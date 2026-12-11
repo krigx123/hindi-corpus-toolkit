@@ -8,17 +8,24 @@ Branch: **`web-frontend`** (local commits only; **nothing has been pushed**, as 
 
 **First time only:**
 
-1. Create the project environment, if you don't have it yet:
+1. Check whether the project environment already exists:
    ```powershell
-   py -3.13 -m venv $HOME\.venvs\nlp
+   Test-Path $HOME\.venvs\nlp\Scripts\python.exe
    ```
-2. Activate it:
+   If it prints `False`, create it with uv, which downloads its own Python 3.13 (works with only 3.14 installed):
+   ```powershell
+   python -m pip install uv
+   ```
+   ```powershell
+   python -m uv venv --python 3.13 $HOME\.venvs\nlp
+   ```
+2. Install the Python packages into it (before activating, so your system Python's uv runs this):
+   ```powershell
+   python -m uv pip install --python $HOME\.venvs\nlp -r web/requirements.txt -r web/requirements-models.txt
+   ```
+3. Activate it:
    ```powershell
    & $HOME\.venvs\nlp\Scripts\Activate.ps1
-   ```
-3. Install the Python packages:
-   ```powershell
-   python -m pip install -r web/requirements.txt -r web/requirements-models.txt
    ```
 4. Build the Phase 2 splits and export the two models. This takes about 10 minutes and downloads about 250 MB of public sources:
    ```powershell

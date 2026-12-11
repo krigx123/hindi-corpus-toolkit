@@ -72,9 +72,13 @@ def check_packages(need_models: bool = False) -> None:
     if not miss:
         return
     reqs = " ".join(f'"{m}"' if any(c in m for c in "[ ") else m for m in miss)
+    files = "-r web/requirements.txt" + (" -r web/requirements-models.txt" if need_models else "")
+    if importlib.util.find_spec("pip") is not None:
+        how = f"    {py_cmd()} -m pip install {files}"
+    else:   # made by `uv venv`: no pip inside, so install from outside with uv
+        how = f'    python -m uv pip install --python "{sys.executable}" {files}\n    (run it with your system Python: this environment has no pip)'
     fail("Missing Python packages for " + sys.executable + ":\n    " + ", ".join(miss) + "\n\n"
-         "Install them into this Python (from the repository root):\n"
-         f"    {py_cmd()} -m pip install -r web/requirements.txt" + (" -r web/requirements-models.txt" if need_models else "") + "\n"
+         "Install them into this Python (from the repository root):\n" + how + "\n"
          "or run:  python web/dev.py --install" + (" --setup-models" if need_models else "") + f"\n(missing: {reqs})")
 
 
@@ -117,7 +121,13 @@ def install(need_models: bool) -> None:
     if need_models:
         reqs += ["-r", os.path.join(WEB, "requirements-models.txt")]
     say("installing Python packages into " + sys.executable)
-    run([sys.executable, "-m", "pip", "install", *reqs])
+    if importlib.util.find_spec("pip") is not None:
+        run([sys.executable, "-m", "pip", "install", *reqs])
+    elif shutil.which("uv"):                       # environments made by `uv venv` have no pip
+        run([shutil.which("uv"), "pip", "install", "--python", sys.executable, *reqs])
+    else:
+        fail("This Python has no pip and uv is not on PATH. From the repository root, with your system Python, run:\n"
+             f"    python -m uv pip install --python \"{sys.executable}\" " + " ".join(r for r in reqs if r != "-r"))
 
 
 def setup_models() -> None:
