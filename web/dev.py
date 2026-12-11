@@ -155,9 +155,9 @@ def wait_for(url: str, proc: subprocess.Popen, timeout: float = 90) -> bool:
 
 
 def start(cmd: list[str], cwd: str, env: dict) -> subprocess.Popen:
-    # Windows: own process group, stopped with taskkill /T. POSIX: same process group as this script, so a
-    # signal to the group (Ctrl+C, test runners) reaches the servers too.
-    kw = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if IS_WIN else {}
+    # Each server gets its own process group so the whole tree can be stopped (npm -> sh -> node does not pass
+    # signals on). Windows: taskkill /T; POSIX: killpg. Ctrl+C and SIGTERM reach this script, which stops them.
+    kw = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if IS_WIN else {"start_new_session": True}
     return subprocess.Popen(cmd, cwd=cwd, env=env, **kw)
 
 
@@ -168,7 +168,7 @@ def stop(procs: list[subprocess.Popen]) -> None:
                 if IS_WIN:
                     subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
                 else:
-                    p.terminate()
+                    os.killpg(p.pid, signal.SIGTERM)
             except Exception:
                 p.terminate()
     for p in procs:
