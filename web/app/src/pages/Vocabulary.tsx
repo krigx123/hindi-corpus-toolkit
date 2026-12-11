@@ -20,7 +20,7 @@ export default function Vocabulary() {
   return (
     <div className="page">
       <PageHead hi="शब्द-भंडार: कितने शब्द काफ़ी हैं?" title="Vocabulary"
-        lede={p ? <>{int(p.clean.types)} different words, {int(p.clean.tokens)} running words. A few hundred of them make up half of all Hindi text; the long tail never ends.</> : undefined} />
+        lede={p ? <>{int(p.clean.types)} different words, {int(p.clean.tokens)} running words. Just {int((p.clean.coverage as Json[]).find((c) => c.coverage_pct === 50)?.types_needed)} of them make up half of this corpus; the long tail never ends.</> : undefined} />
       {loading && <Skeleton h="20rem" />}
       {error != null && <ErrorNote error={error} title="Could not load the corpus figures" />}
       {p && (
@@ -221,7 +221,7 @@ function YourText() {
       <div className="section-head">
         <div>
           <h2 id="yt-h">Your text against the corpus</h2>
-          <p>How much of your text the corpus’s most frequent words already cover, and which of your words it has never seen: names, new coinages, or spellings no source uses.</p>
+          <p>How much of your text the corpus’s most frequent words already cover, and which of your words it has never seen: names, new coinages, or spellings no source uses. The two samples are taken from the corpus sources, so they are fully covered; paste today’s news to see unseen words.</p>
         </div>
       </div>
       <form className="panel stack" onSubmit={(e) => { e.preventDefault(); run(); }}>
@@ -250,6 +250,7 @@ function YourText() {
               : <p className="small muted">None: every word of your text is in the corpus.</p>}
             {res.rarest_seen.length > 0 && <>
               <p className="field-label" style={{ marginTop: "var(--s4)" }}>Your rarest words that the corpus does know</p>
+              <p className="xs muted">Very long ones are often two words glued together in the source (a known limitation of scraped text, see Methods).</p>
               <ul className="term-list" style={{ marginTop: "var(--s2)" }}>{res.rarest_seen.map((u) => <li key={u.word} lang="hi">{u.word}<span className="w">rank {int(u.rank)}</span></li>)}</ul>
             </>}
           </div>

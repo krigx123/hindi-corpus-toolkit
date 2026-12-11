@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { HBars } from "../charts/HBars";
 import { LineChart } from "../charts/LineChart";
 import { DiffText, MarkedText } from "../components/MarkedText";
+import { NextStation } from "../components/ChapterStrip";
 import { ErrorNote, Figure, Icon, PageHead, Segmented, Skeleton } from "../components/ui";
 import { getJSON, postJSON, type Article, type LensResult } from "../lib/api";
 import { CONVENTIONS, GROUP_LABEL } from "../lib/conventions";
@@ -115,7 +116,7 @@ export default function Lens() {
   const stale = !replaying && (loading || debounced !== text);
   return (
     <div className="page">
-      <PageHead hi="वर्तनी लेंस — लिखावट से न्यूज़रूम की पहचान" title="Orthography lens"
+      <PageHead hi="वर्तनी लेंस: लिखावट से न्यूज़रूम की पहचान" title="Orthography lens"
         lede={<>See <em>how</em> a Hindi news text is written, and which newsroom that alone points to.</>} />
 
       <div className="grid-lens">
@@ -198,6 +199,7 @@ export default function Lens() {
       {res && <Legend counts={res.mark_counts} spotlight={spotlight} setSpotlight={setSpotlight} />}
       {res?.prediction && res.n_words >= MIN_GUESS && res.prediction.drivers.length > 0 && <Drivers res={res} />}
       {res && <FeatureTable res={res} />}
+      <NextStation path="/lens" note="is the fake-news benchmark reading the newsroom too?" />
     </div>
   );
 }

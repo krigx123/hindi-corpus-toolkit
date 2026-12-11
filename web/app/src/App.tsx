@@ -61,10 +61,10 @@ function Shell() {
             {CHAPTERS.map((c) => (
               <div className="nav-chapter" key={c.id}>
                 <NavLink to={c.stations[0].to} className={() => (chapter?.id === c.id ? "active" : undefined)}
-                  aria-current={chapter?.id === c.id ? "true" : undefined}>{c.short}<span className="nav-sub">{c.id === "p1" ? "the corpus" : "the finding"}</span></NavLink>
+                  aria-current={chapter?.id === c.id ? "true" : undefined} aria-label={c.label}>{c.short}<span className="nav-sub" aria-hidden="true">{c.id === "p1" ? "the corpus" : "the finding"}</span></NavLink>
                 {/* phone menu: the chapter's stations */}
                 <ul className="nav-stations">
-                  {c.stations.map((s) => <li key={s.to}><NavLink to={s.to}>{s.label}</NavLink></li>)}
+                  {c.stations.map((s) => <li key={s.to}><NavLink to={s.to}><span className="ns-hi" lang="hi">{s.hi}</span>{s.label}</NavLink></li>)}
                 </ul>
               </div>
             ))}

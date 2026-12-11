@@ -120,6 +120,9 @@ export default function Cleaning() {
                 {res.lines_total > res.lines_shown ? ` · showing the first ${res.lines_shown} of ${int(res.lines_total)} lines` : ""}{busy ? " · updating…" : ""}
               </p>
             )}
+            {res && !res.rules.find((r) => r.key === "invisible")?.enabled && res.lines.some((l) => l.hidden.some((h) => h === "ZWJ" || h === "ZWNJ" || h === "ZWSP")) && (
+              <p className="notice small" style={{ marginTop: "var(--s2)" }}>With the zero-width rule off, a joiner left inside a word splits it in two (पोस्‍ट becomes पोस् and ट), so the word count goes up. That is why the rule exists.</p>
+            )}
           </section>
           {error != null && <ErrorNote error={error} title="The lab could not clean this text" />}
 
@@ -240,7 +243,7 @@ function NoiseCompare({ res }: { res: CleanResult }) {
               return (
                 <tr key={k} className={k === "devanagari_word" ? "is-finding" : undefined}>
                   <th scope="row">{m?.label ?? corpus?.[k]?.label ?? k}</th>
-                  <td><span className="mini-bar finding" style={{ width: `${a * 100}%` }} /><span className="num">{pct(a)}</span> <span className="xs muted">({int(m?.[unit] ?? 0)})</span></td>
+                  <td><span className="mini-bar finding" style={{ width: `${a * 100}%` }} /><span className="num">{pct(a)}</span><span className="xs muted">{int(m?.[unit] ?? 0)} {unit}</span></td>
                   <td><span className="mini-bar" style={{ width: `${b * 100}%` }} /><span className="num">{pct(b)}</span></td>
                   <td className="hi small" lang="hi">{m?.examples.slice(0, 4).map(([w]) => w).join("   ")}</td>
                 </tr>

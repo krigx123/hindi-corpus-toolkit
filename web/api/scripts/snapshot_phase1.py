@@ -161,8 +161,11 @@ def sentence_length_hist():
 
 
 def variant_kinds(group) -> list[str]:
-    """Which spelling conventions separate the spellings of one variant group (the lens's convention names)."""
-    ws = [w for w, _ in group]
+    """Which spelling conventions separate the spellings of one variant group (the lens's convention names).
+    One-off typos (गयी़, ग़ई) would tag गई/गयी as a nukta group, so only spellings with at least 5 uses and
+    1% of the group's uses take part."""
+    total = sum(c for _, c in group)
+    ws = [w for w, c in group if c >= max(5, 0.01 * total)]
     kinds = []
     has = lambda pat: [bool(re.search(pat, w)) for w in ws]  # noqa: E731
     if len(set(has("\u093c"))) > 1:
@@ -241,7 +244,8 @@ def main():
         "variants": {"rule": "hindi_corpus.variants.canonical (nasal only before stops; ये never merged with ए)",
                      "types_merged": sum(len(v) - 1 for v in vg), "groups": len(vg), "top_groups": vg[:80],
                      "top_group_kinds": [variant_kinds(g) for g in vg[:80]],
-                     "kind_counts": dict(collections.Counter(k for g in vg for k in variant_kinds(g)))},
+                     "kind_counts": dict(collections.Counter(k for g in vg for k in variant_kinds(g))),
+                     "kind_rule": "a spelling counts towards a group's convention with at least 5 uses and 1% of the group"},
         "segmenter_errors": pick_errors(ev.get("errors", [])),
     }
     os.makedirs(OUT_DIR, exist_ok=True)

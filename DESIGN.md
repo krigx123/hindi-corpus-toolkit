@@ -263,7 +263,7 @@ Each pair is hue + tint, and the class `mk-<kind>` uses them identically everywh
 - **Invisible** magenta (#9a1277 / #f7dcef; dark #f08ad3 / #45163a): zero-width characters, no-break space.
 
 ### Named Rules
-**The Plate Rule.** Station-board yellow means "you are here" or "this is the answer": the prediction plate, the current nav station, the route interchange, and the shell's yellow edge. It never fills a button, a chart mark, a badge or a section background.
+**The Plate Rule.** Station-board yellow means "you are here" or "this is the answer": the prediction plate, the current nav station, the current stop on a chapter strip, the route interchange, the cursor on the coverage explorer (where you are on the curve) and the shell's yellow edge. It never fills a button, any other chart mark, a badge or a section background.
 
 **The One Blue Rule.** A chart has one finding series in Finding Blue; everything else is Context Grey. If two series need to be told apart and neither is the finding, separate them by dash, not by a second hue.
 
@@ -396,3 +396,18 @@ WCAG AA contrast in both themes; a 3px focus outline (finding blue, yellow on na
 - **Don't** add drop shadows, gradients or KPI cards; depth is hairlines and surface tones.
 - **Don't** use a second typeface or the width axis; Anek Devanagari Variable at weights 400 to 700 carries everything.
 - **Don't** make normalised characters vanish; strike them through.
+
+
+## Phase 1 additions (branch `web-phase1`)
+
+These extend the system for the Phase 1 chapter; everything above still holds.
+
+- **Chapters and the chapter strip.** The top bar names chapters (Overview · Phase 1 · Phase 2 · Methods). Inside a chapter, a strip under the bar draws its stations on a 4px line: Phase 1 in Context Grey Strong, Phase 2 in Finding Blue, exactly as on the Overview route. Each stop is an 18px ring; the current one is filled board yellow with an ink ring. Labels are Hindi above English. On phones the line scrolls sideways, centres the current stop and fades its right edge.
+- **Next station.** Every chapter page ends with Previous / Next station cards (1px Rule Strong border, the direction in a small grey line above the station name). The last station of Phase 1 hands over to Phase 2; the last of Phase 2 points to Methods.
+- **Waterfall.** HBars grammar: totals are bars from zero in Ink 3; removal steps hang from the running total in Context Grey; the largest step is the finding in Finding Blue; step labels start with "− ". Every value labelled; a table behind it.
+- **Coverage explorer.** Log x axis, 0–100% y axis; clean curve Finding Blue, raw curve Context Grey dashed; a dashed 90% reference. The cursor is an ink vertical line with a board-yellow, ink-ringed dot that is also a keyboard slider.
+- **Rule list (Cleaning lab).** An ordered list in a sticky panel: checkbox, rule number in Ink 3 (the order is the order the rules run), name, and a right-aligned "N changes" link that selects the step. A rule that is off is struck through in Ink 3.
+- **Boundary markers (Sentences).** A 10px × 1.35em bar inside a 24px-wide button after the token it ends: solid ink = sentence end; dashed Context Grey Strong outline = a full stop that is not an end; a narrower solid grey bar = the naive split. The selected marker has a 3px Finding Blue outline.
+- **Akshara breakdown.** A word twice: as akshara tiles (Surface 2, Rule Strong border, the title size) and as code-point tiles (glyph above its U+ code). A combining mark sits on a dotted circle (U+25CC); an invisible character is a named tag (ZWJ, NBSP).
+- **Source board.** Six source entries in a hairline-ruled grid inside one panel (not separate cards), each with a definition list and a thin share bar labelled above it.
+- **Variant groups.** Each group's convention is a chip in the lens's fixed convention colours (Fixed Legend Rule); the split between spellings is a bar whose first spelling is Finding Blue.

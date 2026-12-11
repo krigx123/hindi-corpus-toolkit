@@ -22,10 +22,10 @@ export default function Corpus() {
       {error != null && <ErrorNote error={error} title="Could not load the corpus figures" />}
       {p && (
         <>
-          <Sources p={p} />
-          <Formats p={p} />
           <Funnel p={p} />
+          <Sources p={p} />
           <RawWords p={p} />
+          <Formats p={p} />
           <NextStation path="/corpus" note="clean a text yourself" />
         </>
       )}

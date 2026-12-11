@@ -788,3 +788,18 @@ button.seg-mark:focus-visible { outline: 3px solid var(--focus); outline-offset:
 .sentences-list li.differs { padding-inline: var(--s2); margin-inline: calc(-1 * var(--s2)); }
 .figure > .table-wrap { border-color: var(--rule); }
 #lab-count.over { color: var(--danger); font-weight: 600; }
+
+/* ---------------------------------------------------------------- critique round 1 (Phase 1) */
+.chapter-line .cs-hi { font-size: var(--t-sm); color: var(--ink-2); }
+.nav-stations a { display: flex; flex-direction: column; align-items: flex-start; text-align: left; line-height: 1.35; }
+.nav-stations .ns-hi { font-size: var(--t-xs); color: var(--on-navy-2); }
+@media (max-width: 860px) {
+  .nav { align-items: stretch; }
+  .nav a { text-align: left; }
+  /* the line continues off-screen: fade its right edge so the strip reads as scrollable */
+  .chapter-line { mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent); padding-right: 2.5rem; }
+}
+.compare-table td .num { display: block; text-align: right; }
+.compare-table td .xs { display: block; text-align: right; }
+.th-note { display: block; font-weight: 400; color: var(--ink-3); }
+.station .st-on { font-size: var(--t-xs); color: var(--ink-3); margin-top: var(--s2); }

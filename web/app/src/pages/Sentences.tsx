@@ -4,7 +4,7 @@ import { HBars, type HBarRow } from "../charts/HBars";
 import { NextStation } from "../components/ChapterStrip";
 import { ErrorNote, Figure, PageHead, Skeleton } from "../components/ui";
 import { postJSON, type Decision, type Json, type SegPara, type SegmentResult } from "../lib/api";
-import { int, pct } from "../lib/format";
+import { int } from "../lib/format";
 import { useDebounced } from "../lib/useDebounced";
 import { useResults } from "../lib/useResults";
 
@@ -92,7 +92,7 @@ export default function Sentences() {
               <p><span className={`seg-mark ${selected.boundary ? "yes" : "no"} static`} aria-hidden="true" />
                 <strong lang="hi">{selected.token}</strong>: {selected.explanation}.</p>
             ) : (
-              <p className="muted">Select a marker in the left column to see which rule decided it. A filled bar ends a sentence; an open bar is a full stop that does not.</p>
+              <p className="muted">Select a marker under “Our splitter” to see which rule decided it. A filled bar ends a sentence; an open bar is a full stop that does not.</p>
             )}
           </div>
           <div className="seg-legend legend-inline">
@@ -173,13 +173,13 @@ function Evaluation() {
       <section className="section" aria-labelledby="eval-h">
         <Figure level={2} title={<span id="eval-h">Tested against the treebank’s gold sentences</span>}
           caption={<>The Hindi Dependency Treebank marks every sentence by hand. Its {int(ev.segmenter.gold)} sentences were glued back into paragraphs of eight, cleaned, and split again. A predicted sentence counts as correct only if it matches a gold sentence exactly. Our splitter: F1 {ev.segmenter.f1.toFixed(4)}; the naive split: {ev.naive_baseline.f1.toFixed(4)}, because it breaks after every abbreviation and initial.</>}
-          note={<span>Precision: share of predicted sentences that are right. Recall: share of gold sentences found.</span>}
+          note={<span>Scores from 0 to 1. Precision: share of predicted sentences that are right. Recall: share of gold sentences found. The corpus keeps {int(p1.sentences_per_source?.hdtb_treebank)} of the {int(ev.segmenter.gold)} treebank sentences, because repeated sentences are removed.</span>}
           table={
             <div className="table-wrap"><table className="timetable">
               <thead><tr><th>Splitter</th><th className="n">Precision</th><th className="n">Recall</th><th className="n">F1</th><th className="n">Sentences predicted</th><th className="n">Gold sentences</th></tr></thead>
               <tbody>
-                <tr className="is-finding"><th scope="row">Our splitter</th><td className="n">{pct(ev.segmenter.precision, 2)}</td><td className="n">{pct(ev.segmenter.recall, 2)}</td><td className="n">{ev.segmenter.f1.toFixed(4)}</td><td className="n">{int(ev.segmenter.predicted)}</td><td className="n">{int(ev.segmenter.gold)}</td></tr>
-                <tr><th scope="row">Naive split</th><td className="n">{pct(ev.naive_baseline.precision, 2)}</td><td className="n">{pct(ev.naive_baseline.recall, 2)}</td><td className="n">{ev.naive_baseline.f1.toFixed(4)}</td><td className="n">{int(ev.naive_baseline.predicted)}</td><td className="n">{int(ev.naive_baseline.gold)}</td></tr>
+                <tr className="is-finding"><th scope="row">Our splitter</th><td className="n">{ev.segmenter.precision.toFixed(4)}</td><td className="n">{ev.segmenter.recall.toFixed(4)}</td><td className="n">{ev.segmenter.f1.toFixed(4)}</td><td className="n">{int(ev.segmenter.predicted)}</td><td className="n">{int(ev.segmenter.gold)}</td></tr>
+                <tr><th scope="row">Naive split</th><td className="n">{ev.naive_baseline.precision.toFixed(4)}</td><td className="n">{ev.naive_baseline.recall.toFixed(4)}</td><td className="n">{ev.naive_baseline.f1.toFixed(4)}</td><td className="n">{int(ev.naive_baseline.predicted)}</td><td className="n">{int(ev.naive_baseline.gold)}</td></tr>
               </tbody>
             </table></div>
           }>
@@ -187,8 +187,8 @@ function Evaluation() {
             <span className="key"><span className="sw finding" />our splitter</span>
             <span className="key"><span className="sw context" />naive split</span>
           </div>
-          <HBars ariaLabel="Precision, recall and F1 of our splitter and the naive split" rows={rows} max={1} format={(v) => pct(v, 1)} labelWidth="12rem"
-            ticks={[0, 0.25, 0.5, 0.75, 1]} tickFormat={(v) => `${v * 100}%`} />
+          <HBars ariaLabel="Precision, recall and F1 of our splitter and the naive split" rows={rows} max={1} format={(v) => v.toFixed(4)} labelWidth="12rem"
+            ticks={[0, 0.25, 0.5, 0.75, 1]} tickFormat={(v) => v.toFixed(2)} />
         </Figure>
       </section>
 

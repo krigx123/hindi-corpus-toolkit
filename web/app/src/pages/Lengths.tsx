@@ -26,7 +26,7 @@ export default function Lengths() {
   return (
     <div className="page">
       <PageHead hi="लंबाई और वर्तनी: वाक्य, शब्द, अक्षर" title="Lengths and spelling variants"
-        lede={p ? <>A Hindi sentence has {p.sentence_length_words.all.median} words in the middle of the range; news runs longer than fiction. A running word is {dec(p.word_length_means.tokens_aksharas, 1)} aksharas long, and many words are spelled more than one way.</> : undefined} />
+        lede={p ? <>The median Hindi sentence in the corpus has {p.sentence_length_words.all.median} words; news runs longer than fiction. A running word is {dec(p.word_length_means.tokens_aksharas, 1)} aksharas long, and many words are spelled more than one way.</> : undefined} />
       {loading && <Skeleton h="20rem" />}
       {error != null && <ErrorNote error={error} title="Could not load the corpus figures" />}
       {p && (
@@ -75,9 +75,9 @@ function SentenceLengths({ p }: { p: Json }) {
           controls={
             <div className="row">
               <div className="field"><label htmlFor="sl-a" className="field-label" style={{ fontSize: "var(--t-xs)" }}>Blue</label>
-                <select id="sl-a" value={pick} onChange={(e) => setPick(e.target.value)}>{ids.map((id) => <option key={id} value={id}>{NAMES[id]}</option>)}</select></div>
+                <select id="sl-a" value={pick} onChange={(e) => setPick(e.target.value)}>{ids.filter((id) => id !== cmp).map((id) => <option key={id} value={id}>{NAMES[id]}</option>)}</select></div>
               <div className="field"><label htmlFor="sl-b" className="field-label" style={{ fontSize: "var(--t-xs)" }}>Grey</label>
-                <select id="sl-b" value={cmp} onChange={(e) => setCmp(e.target.value)}>{ids.map((id) => <option key={id} value={id}>{NAMES[id]}</option>)}</select></div>
+                <select id="sl-b" value={cmp} onChange={(e) => setCmp(e.target.value)}>{ids.filter((id) => id !== pick).map((id) => <option key={id} value={id}>{NAMES[id]}</option>)}</select></div>
             </div>
           }
           table={<div className="table-wrap"><table className="timetable"><thead><tr><th className="n">Words</th><th className="n">{NAMES[pick]}</th><th className="n">{NAMES[cmp]}</th></tr></thead>
@@ -160,7 +160,7 @@ function WordBreaker() {
       <div className="row" style={{ alignItems: "end" }}>
         <div className="field" style={{ flex: "1 1 12rem" }}>
           <label htmlFor="wb-w">Break a word apart</label>
-          <input id="wb-w" lang="hi" value={w} onChange={(e) => setW(e.target.value)} />
+          <input id="wb-w" type="text" lang="hi" value={w} onChange={(e) => setW(e.target.value)} />
         </div>
         <div className="headline-chips" role="group" aria-label="Example words">
           {EXAMPLES.map((x) => <button key={x} type="button" className="chip" lang="hi" aria-pressed={w === x} onClick={() => setW(x)}>{x}</button>)}
@@ -169,7 +169,9 @@ function WordBreaker() {
       {err != null && <ErrorNote error={err} title="Could not split this word" />}
       {d && (
         <div className="wb-out" aria-live="polite">
-          <p className="field-label">{d.akshara_count} akshara{d.akshara_count === 1 ? "" : "s"} (what a reader counts), {d.codepoints.length} code points (what a computer counts)</p>
+          {d.akshara_count === 0 && !/[\u0900-\u097f]/.test(d.word) ? (
+            <p className="field-label">No Devanagari in this word: aksharas apply to Indic scripts only. It has {d.codepoints.length} code points.</p>
+          ) : <p className="field-label">{d.akshara_count} akshara{d.akshara_count === 1 ? "" : "s"} (what a reader counts), {d.codepoints.length} code points (what a computer counts)</p>}
           <AksharaBreakdown aksharas={d.aksharas} codepoints={d.codepoints} />
         </div>
       )}
@@ -178,6 +180,8 @@ function WordBreaker() {
 }
 
 function Variants({ p }: { p: Json }) {
+  const { data } = useResults();
+  const vc = data?.phase2?.part2b_cross_publisher?.variant_counts?.["फ़िल्म/फिल्म"] as Record<string, [number, number]> | undefined;
   const v = p.variants as Json;
   const groups = v.top_groups as [string, number][][];
   const kinds = (v.top_group_kinds ?? groups.map(() => [])) as string[][];
@@ -203,7 +207,7 @@ function Variants({ p }: { p: Json }) {
       </div>
       <div className="table-wrap">
         <table className="timetable variant-table">
-          <thead><tr><th>Spellings, most frequent first</th><th>Convention</th><th>Split between spellings</th><th className="n">Total</th></tr></thead>
+          <thead><tr><th>Spellings, most frequent first <span className="th-note">(groups ordered by how often the second spelling is used)</span></th><th>Convention</th><th>Split between spellings</th><th className="n">Total</th></tr></thead>
           <tbody>
             {shown.map(({ g, k }) => {
               const tot = g.reduce((a, [, c]) => a + c, 0);
@@ -211,7 +215,7 @@ function Variants({ p }: { p: Json }) {
                 <tr key={g.map(([w]) => w).join("|")}>
                   <td className="hi" lang="hi">{g.slice(0, 4).map(([w, c], i) => <span key={i} className="var-sp">{w}<span className="xs muted"> {int(c)}</span></span>)}{g.length > 4 && <span className="xs muted"> +{g.length - 4} more</span>}</td>
                   <td>{k.map((x) => <span key={x} className={`var-kind mk mk-${x}`}>{BY_KIND[x]?.label ?? x}</span>)}</td>
-                  <td><span className="split-bar" aria-label={g.map(([w, c]) => `${w} ${pct(c / tot, 0)}`).join(", ")}>
+                  <td><span className="split-bar" role="img" aria-label={g.map(([w, c]) => `${w} ${pct(c / tot, 0)}`).join(", ")}>
                     {g.slice(0, 4).map(([, c], i) => <span key={i} className={`split-seg s${i}`} style={{ width: `${(c / tot) * 100}%` }} />)}
                   </span><span className="xs muted">{pct(g[0][1] / tot, 0)} use the first spelling</span></td>
                   <td className="n">{int(tot)}</td>
@@ -224,7 +228,9 @@ function Variants({ p }: { p: Json }) {
       <div className="bridge panel">
         <div>
           <p className="bridge-hi" lang="hi">यहीं से दूसरा चरण शुरू होता है</p>
-          <p className="bridge-en"><strong>Where Phase 2 begins.</strong> These spellings are not random: each newsroom has its own habit. BBC Hindi writes फ़िल्म with a nukta, Dainik Bhaskar writes फिल्म. Counted across a whole article, the habits identify the publisher.</p>
+          <p className="bridge-en"><strong>Where Phase 2 begins.</strong> These spellings are not random: each newsroom has its own habit.
+            {vc && <> In BBC Hindi’s training articles फ़िल्म has a nukta {int(vc.bbc_train[0])} times and lacks it {int(vc.bbc_train[1])} times; in Dainik Bhaskar’s test articles, {int(vc.bhaskar_test[0])} against {int(vc.bhaskar_test[1])}.</>}
+            {" "}Counted across a whole article, habits like this identify the publisher.</p>
         </div>
         <Link className="btn primary" to="/lens">Open the Orthography lens <Icon name="arrow" /></Link>
       </div>

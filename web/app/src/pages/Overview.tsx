@@ -5,6 +5,9 @@ import type { Json } from "../lib/api";
 import { compact, dec, int, pct, signed } from "../lib/format";
 import { useResults } from "../lib/useResults";
 import { MODEL_NAMES } from "../lib/models";
+import { CHAPTERS } from "../lib/routes";
+
+const STATION_NAME: Record<string, string> = Object.fromEntries(CHAPTERS.flatMap((c) => c.stations.map((x) => [x.to, x.label])));
 
 /* The project's story as one railway route: three Phase 1 stations (grey), an interchange,
    three Phase 2 stations (blue). Every figure is read from /api/results. */
@@ -12,6 +15,8 @@ import { MODEL_NAMES } from "../lib/models";
 type Station = {
   id: string; phase: 1 | 2; interchange?: boolean;
   title: string; hi: string; figure: ReactNode; unit?: string; text: ReactNode; to: string; go: string;
+  /** the chapter-strip stations this stop stands for (same names as the strip, from lib/routes) */
+  covers: string[];
 };
 
 export default function Overview() {
@@ -49,24 +54,24 @@ function Story({ d }: { d: Json }) {
   const p1Stations: Station[] = [
     { id: "corpus", phase: 1, title: "Corpus", hi: "कॉर्पस", figure: compact(c.tokens), unit: "words",
       text: <>{int(c.types)} word types and {int(d.phase1.sentences_total)} sentences from {sources} public sources, after cleaning {compact(raw.tokens)} raw words.</>,
-      to: "/corpus", go: "The six sources and where the tokens went" },
+      to: "/corpus", go: "The six sources and where the tokens went", covers: ["/corpus", "/cleaning"] },
     { id: "clean", phase: 1, title: "Cleaning and sentence splitting", hi: "सफ़ाई और वाक्य-विभाजन", figure: dec(seg.segmenter.f1, 4), unit: "F1",
       text: <>Measured on the treebank’s gold sentences. Splitting at every danda and full stop scores {dec(seg.naive_baseline.f1, 4)}.</>,
-      to: "/sentences", go: "See the rule behind each break" },
+      to: "/sentences", go: "See the rule behind each break", covers: ["/cleaning", "/sentences"] },
     { id: "stats", phase: 1, title: "Statistics", hi: "आँकड़े", figure: int(cov90?.types_needed), unit: "word types",
       text: <>That many word types ({pct(cov90?.pct_of_vocabulary / 100, 1)} of the vocabulary) cover 90% of running text. Zipf slope {signed(c.zipf_slope, 2)}, Heaps’ β {dec(c.heaps_beta)}.</>,
-      to: "/vocabulary", go: "Explore the coverage curve" },
+      to: "/vocabulary", go: "Explore the coverage curve", covers: ["/vocabulary", "/lengths", "/analyze"] },
   ];
   const p2Stations: Station[] = [
     { id: "fingerprint", phase: 2, interchange: true, title: "Orthographic fingerprint", hi: "वर्तनी की छाप", figure: pct(p1.ortho_gbm.test.accuracy), unit: "publisher accuracy",
       text: <>Six publishers from {d.n_features} spelling and punctuation features alone (chance {pct(p1.majority_baseline.accuracy)}; reading the words {pct(p1.content_tfidf_words.test.accuracy)}). Normalising the spelling drops it to {pct(p1.ortho_gbm_after_normalisation.test.accuracy)}.</>,
-      to: "/lens", go: "See it on any text" },
+      to: "/lens", go: "See it on any text", covers: ["/lens"] },
     { id: "audit", phase: 2, title: "Shortcut audit", hi: "शॉर्टकट जाँच", figure: pct(a.probe_orthography_only.all.accuracy), unit: "fake-news accuracy",
       text: <>A probe that reads no words scores this; full detectors score {pct(Math.min(...fullAcc))}–{pct(Math.max(...fullAcc))}. Real BBC Social stories are flagged fake {pct(Math.min(...social), 0)}–{pct(Math.max(...social), 0)} of the time.</>,
-      to: "/audit", go: "Inspect the evidence" },
+      to: "/audit", go: "Inspect the evidence", covers: ["/audit"] },
     { id: "transfer", phase: 2, title: "Transfer", hi: "दूसरे अख़बार पर", figure: `+${pts(Math.min(...tfidf))} to +${pts(Math.max(...tfidf))}`, unit: "macro-F1 pts",
       text: <>Normalising the spelling helps TF-IDF topic models trained on BBC and tested on Dainik Bhaskar. Unknown words fall from {pct(oov0, 2)} to {pct(oov1, 2)}.</>,
-      to: "/methods", go: "How it was tested" },
+      to: "/methods", go: "How it was tested (in Methods)", covers: [] },
   ];
 
   return (
@@ -99,6 +104,9 @@ function Row({ label, stations, turn }: { label: string; stations: Station[]; tu
             <p className="figure-num">{s.figure}{s.unit && <small>{s.unit}</small>}</p>
             <p>{s.text}</p>
             <Link className="go" to={s.to}>{s.go} <Icon name="arrow" size={14} /></Link>
+            {s.covers.length > 1 && (
+              <p className="st-on">Stations: {s.covers.map((to, i) => <span key={to}>{i > 0 && " · "}<Link to={to}>{STATION_NAME[to]}</Link></span>)}</p>
+            )}
           </li>
         ))}
       </ol>
