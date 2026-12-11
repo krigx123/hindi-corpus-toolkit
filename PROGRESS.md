@@ -21,8 +21,11 @@ Venv used here: `~/.venvs/nlp` (Python 3.13). Frontend: `web/app` (npm).
 | Screen: Methods | done (ac7c06c) |
 | `web/dev.py` + `web/README.md` (dev, --serve, --setup-models, --check, --install) | done (f31686f) |
 | API pytest (`web/api/tests`, 24 pass) + Playwright smoke (`web/app/tests`, 10 pass) + root pytest (20 pass) | done |
-| critique → audit → polish → critique | in progress |
-| DESIGN.md (documenter), MORNING_REPORT.md | todo |
+| critique (dual-agent: design review + detector/browser) → fixes → polish | done (32 design findings; P1s and most P2s fixed, see DECISIONS D19–D22) |
+| final screenshots `web/screenshots/` (5 screens × 1440/390 × light/dark) | done |
+| second critique | in progress |
+| DESIGN.md (documenter) | in progress |
+| MORNING_REPORT.md | done (section 6 waits for the second critique) |
 
 ## Screen plans (Impeccable `shape`, answered from the brief; nobody to confirm overnight)
 

@@ -76,6 +76,8 @@ python web/dev.py --serve
 
 This builds the app once, then serves everything from the API on http://127.0.0.1:8000. It uses one port, needs no Vite and works offline.
 
+On a projector in a lit room, set **Theme: Light** with the button in the top bar. It cycles Auto, Light and Dark and remembers the choice.
+
 ### Other options
 
 | Command | What it does |
@@ -103,6 +105,8 @@ The Phase 2 scripts do not save their models. `phase2/scripts/16_export_models.p
 3. Run `16_export_models.py`.
 
 Without the models, the app still starts. Analyze and every results chart work, and the lens and the detector explain how to create the models.
+
+Once `--setup-models` has built `phase2/data/publishers.tsv`, the lens's sample list starts with 18 articles from the Phase 2 test split (three per publisher, never trained on), and the prediction plate shows the true publisher next to the guess.
 
 ## Tests
 

@@ -130,5 +130,20 @@ Every choice made while building `web/` overnight, with the options considered a
 - `web/api/tests` (pytest, TestClient): every route; the five test words; ZWJ, BOM, precomposed nukta, danda, pipe; empty and oversize input; the missing-models path. Model-dependent tests skip with an explanation when the models are absent.
 - `web/app/tests/smoke.spec.ts` (Playwright): starts `dev.py --serve` on port 8123, pastes text into every screen at 1440 and 390 px, and fails on any console error.
 
+### D19. Lens samples come from the Phase 2 test split, with the true publisher
+- **Problem (critique):** the unedited web-news samples in `data/` have no publisher, so a "> 99.9% OneIndia" could not be checked.
+- **Choice:** when `phase2/data/publishers.tsv` exists, `/api/samples-articles` first lists 3 test-split articles per publisher (120–700 words; never trained on), interleaved so the list order gives nothing away. The plate then shows "actual publisher: AajTak · correct / missed". The model gets 16 of these 18 right; the two misses are left in on purpose. The web-news samples follow, labelled "publisher unknown".
+
+### D20. The lens names no publisher below 10 Devanagari words
+- **Problem (critique):** English text (0 Hindi words) still produced "BOOM 85.8%".
+- **Choice:** under 10 Devanagari words the plate says "Not enough Hindi to guess" and shows no bars; 10–24 words is a dashed "early guess" plate; 25+ is the normal plate. Matches the paper's snippet-length curve (near chance at 10–25 words).
+
+### D21. Theme: Auto / Light / Dark, remembered
+- **Problem (critique):** dark mode followed the OS only; a presenting laptop in dark mode would force the dark theme onto a projector in a lit room.
+- **Choice:** a small "Theme:" button in the top bar cycles Auto → Light → Dark (saved in localStorage). An inline script in `index.html` sets `<html data-theme>` before first paint; the CSS reads only `[data-theme="dark"]`.
+
+### D22. Spelling: "Analyze" kept
+- The brief names the screen "Analyze"; elsewhere the copy is British ("normalise", "licences"). Kept as the brief has it.
+
 ## Open
 (none)
