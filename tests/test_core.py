@@ -157,3 +157,34 @@ def test_segment_explained_reasons():
     assert rules["फिर?"] == (True, "question")
     assert rules["हाँ!"] == (True, "exclamation")
     assert rules["3.5"] == (False, None)
+
+
+def test_clean_steps_match_reference_cleaner():
+    import pathlib
+    from hindi_corpus.normalize import CLEAN_STEPS, clean_steps
+    import normalize_reference as ref
+    lines = ["यह | वह है।विश्वास", "पोस्‍ट देखें https://t.co/x @user #टैग", "&quot;नमस्ते&quot; <b>राम</b> ॥ अंत||",
+             "होम फ़िल्म समीक्षा अच्छी फ़िल्म...., है ।", "“उद्धरण” – और — अंत…", "﻿हिन्दी​  शब्द"]
+    for f in pathlib.Path(__file__).resolve().parent.parent.joinpath("data").glob("*.txt"):
+        lines += [l for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]
+    for l in lines:
+        out, steps = clean_steps(l)
+        assert out == ref.clean_paragraph(l) == clean_paragraph(l)
+        assert [s["key"] for s in steps] == [k for k, *_ in CLEAN_STEPS]
+        assert steps[0]["before"] == l and steps[-1]["after"] == out
+
+
+def test_clean_steps_can_switch_rules_off():
+    from hindi_corpus.normalize import clean_steps
+    out, steps = clean_steps("यह | वह", enabled={"collapse"})
+    assert "|" in out
+    out, steps = clean_steps("पो‍स्ट", enabled={"invisible"})
+    assert out == "पोस्ट" and steps[1]["changes"] == 1
+
+
+def test_split_aksharas_matches_aksharas_count():
+    from hindi_corpus.tokenize import split_aksharas
+    for w in ["फ़िल्म", "हिन्दी", "यहाँ", "क्षत्रिय", "पोस्‍ट", "स्त्री", "उन्होंने", "अलग-अलग", "श्रृंखला"]:
+        parts = split_aksharas(w)
+        assert "".join(parts) == w
+        assert len(parts) == aksharas(w)

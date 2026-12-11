@@ -44,3 +44,56 @@ def aksharas(w: str) -> int:
             if not (j < len(w) and w[j] == VIRAMA):
                 n += 1
     return n
+
+
+_SIGN = re.compile("[" + _DEPENDENT + "]")
+
+
+def split_aksharas(w: str) -> list[str]:
+    """The word cut into the aksharas that `aksharas` counts: a conjunct (consonants joined by virama)
+    and its vowel signs stay one piece; nukta, virama and vowel signs never start a piece.
+
+    >>> split_aksharas("क्षत्रिय"), split_aksharas("स्त्री"), split_aksharas("हिन्दी"), split_aksharas("फ़िल्म")
+    (['क्ष', 'त्रि', 'य'], ['स्त्री'], ['हि', 'न्दी'], ['फ़ि', 'ल्म'])
+    >>> split_aksharas("जगत्"), split_aksharas("भगवान्")
+    (['ज', 'गत्'], ['भ', 'ग', 'वान्'])
+    >>> all(len(split_aksharas(x)) == aksharas(x) for x in ["किया", "पोस्\u200dट", "उन्होंने", "ॐ", "अर्थात्"])
+    True
+    """
+    out: list[str] = []
+    cur = ""
+    i = 0
+    while i < len(w):
+        ch = w[i]
+        cur += ch
+        if _LETTER.match(ch):
+            j = i + 1
+            if j < len(w) and w[j] == NUKTA:
+                cur += w[j]
+                j += 1
+            if j < len(w) and w[j] == VIRAMA:
+                cur += w[j]
+                j += 1
+                # a joiner after the virama belongs to the same conjunct (पोस्\u200dट)
+                while j < len(w) and w[j] in "\u200c\u200d":
+                    cur += w[j]
+                    j += 1
+                i = j
+                continue
+            # the letter ends this akshara: take its dependent signs along
+            while j < len(w) and _SIGN.match(w[j]):
+                cur += w[j]
+                j += 1
+            out.append(cur)
+            cur = ""
+            i = j
+            continue
+        i += 1
+    if cur:
+        # what is left never closed an akshara: trailing signs, or a word-final halant consonant
+        # (जगत्, भगवान्), which `aksharas` does not count on its own -> it joins the previous akshara
+        if out:
+            out[-1] += cur
+        else:
+            out.append(cur)
+    return out

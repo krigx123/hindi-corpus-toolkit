@@ -103,3 +103,40 @@ Five evidence sections, each a chart with a "show table" option:
 
 ## Open issues
 - None yet.
+
+---
+
+# PROGRESS — Phase 1 revamp (branch `web-phase1`, from `web-frontend`; local only)
+
+Read this section first when resuming the Phase 1 work. Brief: give Phase 1 the same depth as Phase 2.
+
+## Status
+
+| Step | State |
+| --- | --- |
+| Read web/README, MORNING_REPORT, DECISIONS, PRODUCT, DESIGN, README, hindi_corpus, web/api, web/app | done |
+| variants.py fixed (nasal only before stops; ये never merged with ए), tests; spelling-variant merges 14,662 → 14,157 | done |
+| segment.py: `segment_explained` (reasons per boundary) on the same decision core; identical output on all 677,412 corpus paragraphs; frozen reference test | done |
+| normalize.py: cleaning rules as named steps (`CLEAN_STEPS`, `clean_steps`); reference test | done (full-corpus identity check: pending) |
+| tokenize.py: `split_aksharas` | done (all-vocabulary check: pending) |
+| build.py: token accounting (raw tokens per removal step) → cleaning_log.json `token_accounting`; corpus rebuilt with `--skip-fetch` | in progress |
+| snapshot_phase1.py extended (sources + format checks, funnel, noise, coverage, Zipf/Heaps, vocab, lengths per source, variants, segmenter errors) | todo |
+| API routes: clean steps, segment explained, vocabulary lookup/compare, aksharas | todo |
+| IA + Phase 1 screens | todo |
+| critique → audit → polish → critique; tests; docs; PHASE1_REPORT.md | todo |
+
+## Shape: information architecture (Impeccable shape, answered from the brief)
+- **Two chapters, drawn as two railway lines.** Top bar: Overview · Phase 1: the corpus · Phase 2: the finding · Methods. Inside a chapter, a "line strip" under the top bar shows its stations in order, with the current one on the board-yellow plate:
+  - Phase 1: Corpus → Cleaning → Sentences → Vocabulary → Lengths & variants → Analyze (your text);
+  - Phase 2: Orthography lens → Shortcut audit.
+- Every station page ends with "Next station" and "Previous". The Lengths & variants page hands over to the Orthography lens (the bridge between the chapters).
+- Phone: the menu lists both chapters with their stations; the line strip scrolls horizontally.
+- Routes: `/corpus`, `/cleaning`, `/sentences`, `/vocabulary`, `/lengths`, `/analyze`, `/lens`, `/audit`, `/methods`, `/`.
+
+## Shape: Phase 1 screens
+- **Corpus** (Operate/Read): six source "timetable cards" (genre, format, licence, documents, raw → clean tokens, sentences) and a format-check strip (UTF-8 valid, BOM, CRLF, converted to LF plain text). Then one waterfall from 22.4 M raw whitespace tokens to 18.4 M clean words: not Hindi, glued words, exact-duplicate documents, near-duplicate documents, boilerplate, duplicate paragraphs, then noise removed inside kept text. Per-source table toggle.
+- **Cleaning lab**: input (sample / paste); rule list with switches, each with its count of changes for this text; character-level before/after for the selected step and for all steps; hidden characters shown as tags; the "है। vs है" explainer; raw-token noise breakdown for this text next to the full corpus.
+- **Sentences**: playground marking every candidate boundary (solid = boundary, open = not), tap a marker to see the rule; ours vs naive side by side; gallery of tricky cases; treebank evaluation (P/R/F1, ours vs naive) and real error cases.
+- **Vocabulary**: coverage curve with a draggable cursor ("N words cover X%"); word search over all 228,252 types with a detail (rank, frequency, share, cumulative coverage, aksharas, variants); Zipf and Heaps raw vs clean; "your text vs the corpus".
+- **Lengths & variants**: sentence-length distributions by source (news vs fiction), word length in aksharas vs code points with a word broken into both; variant groups with a link to the lens.
+- **Analyze**: same tool; each result links to the station that explains it.

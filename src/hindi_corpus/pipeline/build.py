@@ -84,27 +84,37 @@ def run(out_dir: str, log=print) -> dict:
 
     # ---- cleaning
     clog, cleaned, para_count, invalid = {}, {}, collections.Counter(), collections.Counter()
+    # token accounting: where the raw whitespace tokens go (reporting only; does not change any output)
+    acct = {s: collections.Counter() for s in SOURCES}
+    rawn = {}   # raw whitespace-token count of each kept paragraph, aligned with `cleaned`
     for s, docs in raw_docs.items():
         L = dict(docs_in=len(docs), paras_in=0, paras_dropped_script=0, paras_dropped_spaces_missing=0)
-        out_docs = []
+        out_docs, out_n = [], []
         for d in docs:
-            nd = []
+            nd, nn = [], []
             for p in d:
                 L["paras_in"] += 1
+                pn = len(p.split())
+                acct[s]["raw_tokens"] += pn
                 c = re.sub(r" {2,}", " ", normalise_chars(p)).strip() if s == "literature" else clean_paragraph(p)
                 deva, latin, other = script_profile(c)
                 ws = words(c)
                 if deva == 0 or latin > deva or other > 0.1 * deva or not ws:
                     L["paras_dropped_script"] += 1
+                    acct[s]["not_hindi"] += pn
                     continue
                 if max(aksharas(w) for w in ws) >= GLUED_AKSHARAS:
                     L["paras_dropped_spaces_missing"] += 1
+                    acct[s]["spaces_missing"] += pn
                     continue
                 invalid.update(invalid_fragments(c))
                 nd.append(c)
+                nn.append(pn)
             if nd:
                 out_docs.append(nd)
+                out_n.append(nn)
         cleaned[s] = out_docs
+        rawn[s] = out_n
         clog[s] = L
         if s not in PRESEGMENTED:
             for d in out_docs:
@@ -116,30 +126,37 @@ def run(out_dir: str, log=print) -> dict:
         L = clog[s]
         L.update(docs_exact_duplicate=0, docs_near_duplicate=0, paras_boilerplate=0, paras_duplicate=0)
         kept, seen_para = [], set()
-        for d in cleaned[s]:
+        A = acct[s]
+        for d, dn in zip(cleaned[s], rawn[s]):
             dh = _h("\n".join(d))
             if dh in seen_docs:
                 L["docs_exact_duplicate"] += 1
+                A["duplicate_documents"] += sum(dn)
                 continue
             seen_docs.add(dh)
             longs = [_h(p) for p in d if len(p.split()) >= LONG_PARA_WORDS]
             if longs and sum(x in seen_long for x in longs) / len(longs) >= NEAR_DUP_OVERLAP:
                 L["docs_near_duplicate"] += 1
+                A["near_duplicate_documents"] += sum(dn)
                 continue
             seen_long.update(longs)
             if s in PRESEGMENTED:
                 kept.append(d)
+                A["kept_raw_tokens"] += sum(dn)
                 continue
             nd = []
-            for p in d:
+            for p, pn in zip(d, dn):
                 ph = _h(p)
                 if para_count[ph] >= BOILER_MIN_REPEAT and len(p.split()) < 40:
                     L["paras_boilerplate"] += 1
+                    A["boilerplate"] += pn
                 elif ph in seen_para:
                     L["paras_duplicate"] += 1
+                    A["duplicate_paragraphs"] += pn
                 else:
                     seen_para.add(ph)
                     nd.append(p)
+                    A["kept_raw_tokens"] += pn
             if nd:
                 kept.append(nd)
         cleaned[s] = kept
@@ -182,8 +199,12 @@ def run(out_dir: str, log=print) -> dict:
     for f in files.values():
         f.close()
     seg.update(sentences_per_source=dict(per_src), sentences_total=sum(per_src.values()))
+    del rawn
+    for s in SOURCES:   # clean word tokens of the kept text, for the raw -> clean token waterfall
+        acct[s]["clean_word_tokens"] = sum(len(words(p)) for d in cleaned[s] for p in d)
     _dump(os.path.join(ana, "cleaning_log.json"),
-          {"per_source": clog, "segmentation": seg, "invalid_fragments": invalid.most_common(30)})
+          {"per_source": clog, "segmentation": seg, "invalid_fragments": invalid.most_common(30),
+           "token_accounting": {s: dict(v) for s, v in acct.items()}})
     log(f"clean: {seg['sentences_total']:,} sentences")
 
     # ---- pass 2: clean words
@@ -203,11 +224,16 @@ def run(out_dir: str, log=print) -> dict:
     return {"pass1": s1, "pass2": s2, "segmentation": seg}
 
 
-def evaluate_segmenter(raw_hdtb_path: str, group: int = 8) -> dict:
-    """Score `segment` and the naive baseline against HDTB gold sentences glued into paragraphs."""
-    gold_all = [l.strip() for l in open(raw_hdtb_path, encoding="utf-8") if l.strip()]
+def evaluate_segmenter(raw_hdtb_path: str, group: int = 8, examples: int = 0) -> dict:
+    """Score `segment` and the naive baseline against HDTB gold sentences glued into paragraphs.
 
-    def score(fn):
+    With `examples` > 0, also return up to that many paragraphs where `segment` disagrees with the
+    gold sentences (key "errors": gold sentences, predicted sentences, missed and extra breaks).
+    """
+    gold_all = [l.strip() for l in open(raw_hdtb_path, encoding="utf-8") if l.strip()]
+    errors: list[dict] = []
+
+    def score(fn, keep=False):
         tp = npred = ngold = 0
         for i in range(0, len(gold_all), group):
             gold = [clean_paragraph(g) for g in gold_all[i:i + group]]
@@ -216,7 +242,14 @@ def evaluate_segmenter(raw_hdtb_path: str, group: int = 8) -> dict:
             tp += sum(p in g for p in pred)
             npred += len(pred)
             ngold += len(gold)
+            if keep and len(errors) < examples and pred != gold:
+                errors.append({"gold": gold, "predicted": pred,
+                               "kind": "missed break" if len(pred) < len(gold) else
+                                       "extra break" if len(pred) > len(gold) else "moved break"})
         P, R = tp / npred, tp / ngold
         return {"precision": round(P, 4), "recall": round(R, 4), "f1": round(2 * P * R / (P + R), 4),
                 "gold": ngold, "predicted": npred}
-    return {"segmenter": score(segment), "naive_baseline": score(naive_segment)}
+    out = {"segmenter": score(segment, keep=examples > 0), "naive_baseline": score(naive_segment)}
+    if examples:
+        out["errors"] = errors
+    return out
