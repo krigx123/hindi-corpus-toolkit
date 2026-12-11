@@ -207,3 +207,10 @@ def test_aksharas(client, word, parts):
     assert [c["char"] for c in d["codepoints"]] == list(word)
     if ZWJ in word:
         assert any(c["code"] == "U+200D" for c in d["codepoints"])
+
+
+def test_rules_route(client):
+    d = client.get("/api/phase1/rules").json()
+    assert [r["key"] for r in d["cleaning"]][:2] == ["nfc", "invisible"]
+    assert "abbreviation" in d["segmentation"] and "डॉ" in d["abbreviations"] and "एस" in d["initials"]
+    assert d["build"]["glued_aksharas"] == 16 and d["build"]["boilerplate_min_repeat"] == 5

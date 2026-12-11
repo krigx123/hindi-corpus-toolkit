@@ -1,6 +1,7 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ErrorNote, Icon, PageHead, Skeleton } from "../components/ui";
-import type { Json } from "../lib/api";
+import { getJSON, type Json } from "../lib/api";
 import { int, pct } from "../lib/format";
 import { useResults } from "../lib/useResults";
 
@@ -20,7 +21,9 @@ const PUB: Record<string, string> = { aajtak: "AajTak", asianet: "Asianet News",
 const TOPIC_EN: Record<string, string> = { "मनोरंजन": "Entertainment", "विज्ञान": "Science", "विदेश": "World" };
 
 const SECTIONS = [
-  ["sources", "Sources and licences"], ["datasets", "Phase 2 datasets and splits"], ["tests", "How each claim was tested"],
+  ["sources", "Sources and licences"], ["p1-collect", "Phase 1: collection and formats"], ["p1-clean", "Phase 1: cleaning and words"],
+  ["p1-seg", "Phase 1: sentences"], ["p1-limits", "Phase 1: limitations"],
+  ["datasets", "Phase 2 datasets and splits"], ["tests", "How each claim was tested"],
   ["variance", "Run-to-run variance"], ["app-models", "Models in this app"], ["limits", "Limitations"], ["reproduce", "Reproduce it"],
 ] as const;
 
@@ -40,6 +43,7 @@ export default function Methods() {
           </nav>
           <article className="prose">
             <Sources d={data} />
+            <Phase1Method d={data} />
             <Datasets d={data} />
             <Tests d={data} />
             <Variance />
@@ -230,5 +234,57 @@ python phase2/scripts/16_export_models.py`}</code></pre>
         which is what this app reads.</p>
       <p><a className="btn" href={repo} target="_blank" rel="noreferrer">Source code on GitHub <Icon name="external" size={16} /></a></p>
     </section>
+  );
+}
+
+type Rules = { cleaning: { key: string; label: string; why: string }[]; segmentation: Record<string, string>; abbreviations: string[];
+  initials: string[]; variant_stops: string; build: { boilerplate_min_repeat: number; near_duplicate_overlap: number; long_paragraph_words: number; glued_aksharas: number } };
+
+/** Phase 1 method, with every rule read from hindi_corpus through /api/phase1/rules. */
+function Phase1Method({ d }: { d: Json }) {
+  const [r, setR] = useState<Rules | null>(null);
+  useEffect(() => { getJSON<Rules>("/api/phase1/rules").then(setR).catch(() => {}); }, []);
+  const p = d.phase1, seg = p.segmentation ?? {}, acct = p.token_accounting ?? {};
+  const sum = (k: string) => Object.values(acct as Record<string, Record<string, number>>).reduce((a, x) => a + (x[k] ?? 0), 0);
+  const L = p.cleaning_per_source as Record<string, Json>;
+  const glued = Object.values(L).reduce((a: number, x: Json) => a + x.paras_dropped_spaces_missing, 0);
+  return (
+    <>
+      <section aria-labelledby="p1-collect">
+        <h2 id="p1-collect">Phase 1: collection and formats</h2>
+        <p><code>hindi-corpus build</code> clones only the needed files of each source repository (a sparse, shallow git clone), then converts each format to plain text:
+          CSV and Excel cells become paragraphs, CoNLL-U contributes its <code>{"# text ="}</code> lines, and the literature folder is read file by file. Output is one paragraph per line, a blank line between documents.</p>
+        <p>Every source file was checked the way <code>file</code>, <code>iconv</code> and <code>dos2unix</code> would: valid UTF-8, no byte-order mark, and line ends. The extracted text is UTF-8 without BOM and with LF line ends throughout; Windows line ends found in some spreadsheets, CSV files and one literature file were converted. The per-file results are on the <Link to="/corpus">Corpus</Link> station.</p>
+      </section>
+      <section aria-labelledby="p1-clean">
+        <h2 id="p1-clean">Phase 1: cleaning and words</h2>
+        <p>Each paragraph goes through these rules, in this order (<code>hindi_corpus.normalize.CLEAN_STEPS</code>). Punctuation is kept, because the sentence splitter needs it.</p>
+        {r ? <ol className="method-list">{r.cleaning.map((c) => <li key={c.key}><strong>{c.label}</strong>: {c.why}.</li>)}</ol> : <p className="muted small">Loading the rules…</p>}
+        <p>A paragraph is then dropped if it is not mostly Devanagari (more Latin than Devanagari letters, or more than 10% of another Indic or Perso-Arabic script), or if a single “word” is {r?.build.glued_aksharas ?? "16"} aksharas or longer, a sign that the spaces were lost in scraping ({int(glued)} paragraphs).
+          Documents seen before are removed exactly, and as near duplicates when {r ? pct(r.build.near_duplicate_overlap, 0) : "half"} or more of their paragraphs of {r?.build.long_paragraph_words ?? 8}+ words were already seen. Short paragraphs repeated {r?.build.boilerplate_min_repeat ?? 5} or more times are boilerplate.
+          Together these removed {int(sum("duplicate_documents") + sum("near_duplicate_documents"))} raw tokens of duplicated documents.</p>
+        <p><strong>Words.</strong> A word is a maximal run of Devanagari letters and signs; a hyphenated compound (अलग-अलग) stays one word. Numbers in either script, English words and punctuation are not words. A fragment that starts with a vowel sign, virama or nukta is encoding debris and is dropped.</p>
+        <p><strong>Aksharas.</strong> Word length is counted in aksharas, the written syllables: a letter that is not followed by a virama ends an akshara, so a conjunct (क्ष, स्त्री) counts once and its vowel signs belong to it. A word-final consonant with a virama (जगत्) joins the akshara before it.</p>
+        <p><strong>Spelling variants.</strong> Words are grouped when they differ only in a nukta, chandrabindu against anusvara, a nasal consonant before a stop ({r ? <span lang="hi">{r.variant_stops.slice(0, 5)}… </span> : null}) against anusvara, or the य of गयी and गये after a letter. उन्होंने and जन्म are not variants (the nasal is not before a stop), and the word ये is never merged with ए. This gives {int(p.variants?.types_merged)} merged spellings.</p>
+      </section>
+      <section aria-labelledby="p1-seg">
+        <h2 id="p1-seg">Phase 1: sentences</h2>
+        <p>A sentence ends after । ॥ ? or !, with closing quotes and brackets kept on the sentence. A full stop also ends a sentence, except in these cases:</p>
+        {r ? <ul className="method-list">{Object.entries(r.segmentation).filter(([, v]) => v.includes("not an end")).map(([k, v]) => <li key={k}>{v}</li>)}</ul> : null}
+        {r && <p className="small">Abbreviations recognised: <span lang="hi">{r.abbreviations.join(", ")}</span>. Initials: <span lang="hi">{r.initials.join(", ")}</span>.</p>}
+        <p>The end of a paragraph always ends a sentence. Literature and the treebank already have one sentence per line and are not split again. Repeated sentences of four or more words were removed ({int(seg.sentences_duplicate_removed)}).
+          The splitter was scored against the treebank’s gold sentences (F1 {p.segmenter_eval.segmenter.f1.toFixed(4)}; naive split {p.segmenter_eval.naive_baseline.f1.toFixed(4)}); see the <Link to="/sentences">Sentences</Link> station.</p>
+      </section>
+      <section aria-labelledby="p1-limits">
+        <h2 id="p1-limits">Phase 1: limitations</h2>
+        <ul>
+          <li><strong>Glued words.</strong> Some scraped text lost its spaces (“हैविश्वास”). Very long runs are caught and dropped; shorter glued pairs stay in and add false word types.</li>
+          <li><strong>Punctuation stripped upstream.</strong> The literature source has no sentence punctuation, so its lines are taken as given; {int(seg.unpunctuated_paragraphs)} long paragraphs elsewhere with no punctuation at all cannot be split by rule and are set aside.</li>
+          <li><strong>Rule-based splitting.</strong> An abbreviation missing from the list can still cause a wrong break, and a sentence that ends with an initial-like word can be missed.</li>
+          <li><strong>Variants are an upper bound.</strong> Two different words that differ only in a nukta (rare, but possible) are counted as one word spelled two ways.</li>
+          <li><strong>Genre balance.</strong> Literature is {pct((p.sources as Json[]).find((x) => x.id === "literature")?.clean_tokens / p.clean.tokens, 0)} of the clean words, so corpus-wide figures lean towards literary Hindi.</li>
+        </ul>
+      </section>
+    </>
   );
 }

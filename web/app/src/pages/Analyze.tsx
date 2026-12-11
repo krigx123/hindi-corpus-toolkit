@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { NextStation } from "../components/ChapterStrip";
 import { HBars } from "../charts/HBars";
 import { Histogram } from "../charts/Histogram";
 import { LineChart } from "../charts/LineChart";
@@ -14,6 +16,16 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "growth", label: "Vocabulary growth" }, { id: "sentences", label: "Sentences" }, { id: "lengths", label: "Lengths" },
   { id: "variants", label: "Spelling variants" }, { id: "downloads", label: "Downloads" },
 ];
+/** Where each result is explained in depth (the Phase 1 stations). */
+const DEEPER: Partial<Record<Tab, { to: string; station: string; what: string }>> = {
+  clean: { to: "/cleaning", station: "Cleaning lab", what: "step through each cleaning rule on this kind of text" },
+  coverage: { to: "/vocabulary", station: "Vocabulary", what: "drag along the corpus coverage curve and compare your text with it" },
+  zipf: { to: "/vocabulary", station: "Vocabulary", what: "the corpus Zipf curve, raw and clean" },
+  growth: { to: "/vocabulary", station: "Vocabulary", what: "the corpus Heaps curve and fitted law" },
+  sentences: { to: "/sentences", station: "Sentence splitter", what: "see the rule behind every sentence break" },
+  lengths: { to: "/lengths", station: "Lengths and variants", what: "lengths by source, and a word broken into aksharas and code points" },
+  variants: { to: "/lengths", station: "Lengths and variants", what: "the corpus’s spelling-variant groups, and the bridge to Phase 2" },
+};
 const EXPORT_FILES = ["sentences.txt", "sentences_tokenized.txt", "frequency.tsv", "frequency_raw.tsv", "coverage.tsv", "noise_categories.tsv",
   "sentence_lengths.tsv", "spelling_variants.tsv", "report.json", "input_original.txt", "input_cleaned.txt", "README.txt"];
 
@@ -71,8 +83,8 @@ export default function Analyze() {
 
   return (
     <div className="page">
-      <PageHead hi="पाठ विश्लेषण — सफ़ाई, वाक्य, शब्द-गणना" title="Analyze Hindi text"
-        lede="Clean, segment and count any Hindi text with the Phase 1 toolkit: what cleaning removed, coverage, Zipf, sentences, lengths and spelling variants. Each line is a paragraph." />
+      <PageHead hi="अपना पाठ: पूरा विश्लेषण" title="Analyze Hindi text"
+        lede={<>Everything the Phase 1 stations show, on your own text in one go: what cleaning removed, coverage, Zipf, sentences, lengths and spelling variants, with a ZIP of every output. Each line is a paragraph.</>} />
       <div className="grid-analyze">
         <form className="panel stack sticky" onSubmit={(e) => { e.preventDefault(); run(); }} aria-labelledby="in-h">
           <h2 id="in-h" className="panel-title" style={{ margin: 0 }}>Input</h2>
@@ -125,6 +137,9 @@ export default function Analyze() {
               <div style={{ marginTop: "var(--s5)" }}>
                 <Tabs label="Analysis views" idBase="an" tabs={TABS} value={tab} onChange={setTab} />
                 <TabPanel idBase="an" id={tab}>
+                  {DEEPER[tab] && (
+                    <p className="deeper small">In depth: <Link to={DEEPER[tab]!.to}>{DEEPER[tab]!.station}</Link>, to {DEEPER[tab]!.what}.</p>
+                  )}
                   {tab === "clean" && <CleanTab r={res} />}
                   {tab === "coverage" && <CoverageTab r={res} />}
                   {tab === "zipf" && <ZipfTab r={res} />}
@@ -148,6 +163,7 @@ export default function Analyze() {
           )}
         </div>
       </div>
+      <NextStation path="/analyze" note="Phase 2 begins" />
     </div>
   );
 }

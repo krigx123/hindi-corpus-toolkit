@@ -113,6 +113,23 @@ def _vocab() -> Vocab:
 
 
 # ---------------------------------------------------------------- cleaning lab
+@router.get("/rules")
+def rules():
+    """Every rule the Phase 1 pipeline applies, as hindi_corpus defines them (for the Methods screen)."""
+    from hindi_corpus.pipeline import build
+    from hindi_corpus.segment import BASE_ABBR, INITIALS
+    from hindi_corpus.variants import STOPS
+    return {
+        "cleaning": clean_rules(),
+        "segmentation": RULES,
+        "abbreviations": sorted(BASE_ABBR),
+        "initials": sorted(INITIALS),
+        "variant_stops": STOPS,
+        "build": {"boilerplate_min_repeat": build.BOILER_MIN_REPEAT, "near_duplicate_overlap": build.NEAR_DUP_OVERLAP,
+                  "long_paragraph_words": build.LONG_PARA_WORDS, "glued_aksharas": build.GLUED_AKSHARAS},
+    }
+
+
 @router.get("/clean-rules")
 def clean_rules():
     return [{"key": k, "label": label, "why": why} for k, label, why, _ in CLEAN_STEPS]

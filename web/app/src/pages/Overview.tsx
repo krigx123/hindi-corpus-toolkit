@@ -20,11 +20,11 @@ export default function Overview() {
     <div className="page">
       <PageHead hi="ख़बर नहीं, न्यूज़रूम पढ़ना" title="Reading the newsroom, not the news"
         lede={data
-          ? <>How a newsroom spells and punctuates Hindi identifies it (<strong>{pct(data.phase2.part1_fingerprint.ortho_gbm.test.accuracy)}</strong> of articles, from spelling alone), and a Hindi fake-news benchmark falls to a probe that reads no words (<strong>{pct(data.phase2.part2_shortcut_audit.probe_orthography_only.all.accuracy)}</strong>).</>
+          ? <>Phase 1 builds and measures a Hindi corpus of <strong>{compact(data.phase1.clean.tokens)}</strong> words. Phase 2 finds that how a newsroom spells Hindi identifies it (<strong>{pct(data.phase2.part1_fingerprint.ortho_gbm.test.accuracy)}</strong> of articles), and that a fake-news benchmark falls to a probe that reads no words (<strong>{pct(data.phase2.part2_shortcut_audit.probe_orthography_only.all.accuracy)}</strong>).</>
           : <>How a newsroom spells and punctuates Hindi identifies it, and a Hindi fake-news benchmark can be solved without reading the news.</>}>
         <div className="actions">
-          <Link className="btn primary" to="/lens">Try the Orthography lens <Icon name="arrow" /></Link>
-          <Link className="btn" to="/audit">See the shortcut audit</Link>
+          <Link className="btn primary" to="/corpus">Start with the corpus <Icon name="arrow" /></Link>
+          <Link className="btn" to="/lens">Jump to the Orthography lens</Link>
         </div>
       </PageHead>
       {loading && <Skeleton h="24rem" />}
@@ -49,13 +49,13 @@ function Story({ d }: { d: Json }) {
   const p1Stations: Station[] = [
     { id: "corpus", phase: 1, title: "Corpus", hi: "कॉर्पस", figure: compact(c.tokens), unit: "words",
       text: <>{int(c.types)} word types and {int(d.phase1.sentences_total)} sentences from {sources} public sources, after cleaning {compact(raw.tokens)} raw words.</>,
-      to: "/methods", go: "Sources and licences" },
+      to: "/corpus", go: "The six sources and where the tokens went" },
     { id: "clean", phase: 1, title: "Cleaning and sentence splitting", hi: "सफ़ाई और वाक्य-विभाजन", figure: dec(seg.segmenter.f1, 4), unit: "F1",
       text: <>Measured on the treebank’s gold sentences. Splitting at every danda and full stop scores {dec(seg.naive_baseline.f1, 4)}.</>,
-      to: "/analyze", go: "Clean your own text" },
+      to: "/sentences", go: "See the rule behind each break" },
     { id: "stats", phase: 1, title: "Statistics", hi: "आँकड़े", figure: int(cov90?.types_needed), unit: "word types",
       text: <>That many word types ({pct(cov90?.pct_of_vocabulary / 100, 1)} of the vocabulary) cover 90% of running text. Zipf slope {signed(c.zipf_slope, 2)}, Heaps’ β {dec(c.heaps_beta)}.</>,
-      to: "/analyze", go: "Coverage, Zipf and Heaps" },
+      to: "/vocabulary", go: "Explore the coverage curve" },
   ];
   const p2Stations: Station[] = [
     { id: "fingerprint", phase: 2, interchange: true, title: "Orthographic fingerprint", hi: "वर्तनी की छाप", figure: pct(p1.ortho_gbm.test.accuracy), unit: "publisher accuracy",
@@ -74,7 +74,7 @@ function Story({ d }: { d: Json }) {
       <section aria-labelledby="route-h" className="route-section">
         <h2 id="route-h" className="visually-hidden">The project as a route</h2>
         <div className="route">
-          <Row label="Phase 1: the toolkit" stations={p1Stations} turn />
+          <Row label="Phase 1: the corpus" stations={p1Stations} turn />
           <Row label="Phase 2: the finding" stations={p2Stations} />
         </div>
       </section>
@@ -110,8 +110,11 @@ function Row({ label, stations, turn }: { label: string; stations: Station[]; tu
 function Evidence({ d }: { d: Json }) {
   const p1 = d.phase2.part1_fingerprint, a = d.phase2.part2_shortcut_audit, g = d.phase2.part2c_genre_probe;
   const rows: [string, string, string, string][] = [
-    ["Corpus after cleaning", `${int(d.phase1.clean.tokens)} words`, "phase1_corpus.json", "/methods"],
-    ["Sentence splitter vs treebank gold", `F1 ${dec(d.phase1.segmenter_eval.segmenter.f1, 4)}`, "phase1_corpus.json", "/analyze"],
+    ["Corpus after cleaning", `${int(d.phase1.clean.tokens)} words`, "phase1_corpus.json", "/corpus"],
+    ["Raw whitespace types that are real words", pct(d.phase1.noise_categories.devanagari_word.types / d.phase1.raw.types), "phase1_corpus.json", "/corpus"],
+    ["Sentence splitter vs treebank gold", `F1 ${dec(d.phase1.segmenter_eval.segmenter.f1, 4)}`, "phase1_corpus.json", "/sentences"],
+    ["Most frequent words that cover 90% of the text", int((d.phase1.clean.coverage as Json[]).find((r) => r.coverage_pct === 90)?.types_needed), "phase1_corpus.json", "/vocabulary"],
+    ["Spelling variants merged (nukta, chandrabindu, nasal, य)", int(d.phase1.variants.types_merged), "phase1_corpus.json", "/lengths"],
     ["Publisher from orthography alone (GBM, test)", pct(p1.ortho_gbm.test.accuracy), "part1_fingerprint.json", "/lens"],
     ["Publisher from words (TF-IDF, test)", pct(p1.content_tfidf_words.test.accuracy), "part1_fingerprint.json", "/lens"],
     ["Orthography model after normalisation", pct(p1.ortho_gbm_after_normalisation.test.accuracy), "part1_fingerprint.json", "/lens"],

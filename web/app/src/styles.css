@@ -774,3 +774,6 @@ button.seg-mark:focus-visible { outline: 3px solid var(--focus); outline-offset:
 .bridge { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s4); margin-top: var(--s6); border: 2px solid var(--finding); }
 .bridge p { margin: 0; max-width: var(--measure); }
 .bridge-hi { font-size: var(--t-lg); font-weight: 650; margin-bottom: var(--s1) !important; }
+.deeper { margin: 0 0 var(--s3); padding: var(--s2) var(--s3); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); color: var(--ink-2); }
+.method-list { padding-left: 1.4em; margin: var(--s3) 0; }
+.method-list li + li { margin-top: var(--s1); }
