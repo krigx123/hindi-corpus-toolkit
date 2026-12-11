@@ -32,7 +32,7 @@ Branch: **`web-frontend`** (local commits only; **nothing has been pushed**, as 
    & $HOME\.venvs\nlp\Scripts\Activate.ps1
    ```
 2. Start the app. Pick one:
-   - **For development:** API on http://127.0.0.1:8000, app on http://localhost:5173, with live reload.
+   - **For development:** API on http://127.0.0.1:8000, app on http://127.0.0.1:5173, with live reload.
      ```powershell
      python web/dev.py
      ```

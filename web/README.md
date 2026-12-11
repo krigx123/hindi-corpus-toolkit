@@ -65,7 +65,7 @@ Start the app:
 python web/dev.py
 ```
 
-This starts the API on http://127.0.0.1:8000 and the app on http://localhost:5173, and opens a browser.
+This starts the API on http://127.0.0.1:8000 and the app on http://127.0.0.1:5173, and opens a browser.
 The first run also installs the npm packages. Press Ctrl+C to stop both.
 
 ### For the viva, or with no network

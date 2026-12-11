@@ -197,7 +197,7 @@ def serve(args) -> None:
             vite = start([npm(), "run", "dev", "--", "--port", str(args.app_port), "--host", args.host], APP_DIR,
                          dict(ENV, HCT_API_URL=api_url))
             procs.append(vite)
-            page = f"http://localhost:{args.app_port}/"
+            page = f"http://{args.host}:{args.app_port}/"
             if not wait_for(page, vite):
                 fail("The app (Vite) did not start; see the messages above.")
         say(f"ready: open {page}   (Ctrl+C stops everything)")
