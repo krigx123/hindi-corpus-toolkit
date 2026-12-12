@@ -28,7 +28,7 @@ APP_DIR = os.path.join(WEB, "app")
 P2 = os.path.join(ROOT, "phase2")
 P2_SCRIPTS = os.path.join(P2, "scripts")
 MODELS = os.environ.get("HCT_MODELS", os.path.join(P2, "models"))
-MODEL_FILES = ("publisher_gbm.joblib", "fakenews_tfidf.joblib")
+MODEL_FILES = ("publisher_gbm.joblib", "fakenews_tfidf.joblib", "fakenews_tfidf_destyled.joblib", "detector_samples.json")
 SPLITS = ("publishers.tsv", "fakenews.tsv", "topics.tsv")
 IS_WIN = os.name == "nt"
 

@@ -50,14 +50,16 @@ MODEL_HELP = ("The Phase 2 models have not been exported yet. From the repositor
               "(builds the Phase 1 corpus and the Phase 2 datasets if they are missing, then runs "
               "phase2/scripts/16_export_models.py; about 10 minutes).")
 
-STATE: dict = {"publisher": None, "fakenews": None, "model_error": None, "results": {}, "phase1": None}
+STATE: dict = {"publisher": None, "fakenews": None, "fakenews_destyled": None, "detector_samples": [],
+               "model_error": None, "results": {}, "phase1": None}
 
 
 # ---------------------------------------------------------------- startup
 def _load_models():
     import joblib
     import sklearn
-    for key, fn in (("publisher", "publisher_gbm.joblib"), ("fakenews", "fakenews_tfidf.joblib")):
+    for key, fn in (("publisher", "publisher_gbm.joblib"), ("fakenews", "fakenews_tfidf.joblib"),
+                    ("fakenews_destyled", "fakenews_tfidf_destyled.joblib")):
         p = os.path.join(paths.MODELS, fn)
         if not os.path.exists(p):
             STATE["model_error"] = MODEL_HELP
@@ -73,6 +75,10 @@ def _load_models():
             log.warning("%s was saved with scikit-learn %s, this is %s: if predictions fail, re-export "
                         "with python web/dev.py --setup-models", fn, b["sklearn"], sklearn.__version__)
         STATE[key] = b
+    sp = os.path.join(paths.MODELS, "detector_samples.json")
+    if os.path.exists(sp):
+        with open(sp, encoding="utf-8") as f:
+            STATE["detector_samples"] = json.load(f).get("samples", [])
 
 
 def _load_results():
@@ -322,8 +328,7 @@ def orthography(body: LensIn):
 
 
 # ---------------------------------------------------------------- Phase 2: fake-news detector
-def _detect_one(text: str) -> dict:
-    b = STATE["fakenews"]
+def _detect_one(text: str, b: dict) -> dict:
     vec, lr = b["vectorizer"], b["model"]
     X = vec.transform([text])
     proba = lr.predict_proba(X)[0]
@@ -342,19 +347,37 @@ def _detect_one(text: str) -> dict:
 
 @app.post("/api/detect")
 def detect(body: LensIn):
+    """Two detectors, as in the paper's audit: L0 trained and run on the text as published (names and links
+    removed), and L1 trained and run on de-styled text (also orthography normalised). Running the L0 model on
+    normalised text would barely move: its word tokenizer already ignores punctuation, and most words have no
+    spelling choice. If the L1 model has not been exported yet, the L0 model is used for both and the reply says so."""
     raw = need_text(body.text, MAX_LENS_CHARS)
     if STATE["fakenews"] is None:
         return JSONResponse({"model_error": STATE["model_error"] or MODEL_HELP}, status_code=503)
     masked = mask_publisher(raw)
     destyled = normalize_orthography(masked)
+    l1 = STATE["fakenews_destyled"]
+    # words whose letters change (punctuation-only changes such as है. -> है। do not count: the tokenizer drops it)
+    changed_words = sum(1 for t in masked.split() if words(t) and words(t) != words(normalize_orthography(t)))
     return JSONResponse(clean_json({
         "n_words": len(words(raw)),
-        "raw": _detect_one(masked),
-        "normalised": _detect_one(destyled),
+        "raw": _detect_one(masked, STATE["fakenews"]),
+        "normalised": _detect_one(destyled, l1 or STATE["fakenews"]),
         "normalised_text": destyled,
+        "changed_words": changed_words,
         "model": {"name": "Word TF-IDF + logistic regression", "trained_on": "fake-news train split, publisher names "
                   "and URLs removed", "test": STATE["fakenews"].get("test")},
+        "model_normalised": {"name": "Word TF-IDF + logistic regression", "trained_on": "the same split, de-styled "
+                             "(orthography normalised, names and URLs removed)", "test": l1.get("test")} if l1 else None,
+        "model_note": None if l1 else ("The de-styled detector has not been exported yet, so the raw detector reads the "
+                                       "normalised text. Re-export the models: python web/dev.py --setup-models"),
     }))
+
+
+@app.get("/api/detector-samples")
+def detector_samples():
+    """Longer sample texts for the detector box, with their true labels (made by 16_export_models.py)."""
+    return JSONResponse([{k: v for k, v in s.items() if not k.startswith("p_fake")} for s in STATE["detector_samples"]])
 
 
 # ---------------------------------------------------------------- evidence

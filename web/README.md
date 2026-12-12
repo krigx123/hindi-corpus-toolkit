@@ -106,12 +106,14 @@ On macOS or Linux the commands are the same. Activate the environment with `sour
 
 ## Models
 
-The Phase 2 scripts do not save their models. `phase2/scripts/16_export_models.py` retrains the two models the app uses, on the same training splits, and saves them to `phase2/models/`. That folder is gitignored, so every new clone has to run `--setup-models` once.
+The Phase 2 scripts do not save their models. `phase2/scripts/16_export_models.py` retrains the models the app uses, on the same training splits, and saves them to `phase2/models/`. That folder is gitignored, so every new clone has to run `--setup-models` once.
 
 | Model | Used by | Check |
 | --- | --- | --- |
 | `publisher_gbm.joblib`: gradient boosting on the 35 orthographic features | Orthography lens | Test accuracy must match `part1_fingerprint.json` (94.3%). |
-| `fakenews_tfidf.joblib`: word TF-IDF and logistic regression | Shortcut audit, "Try the detector" | Trained on text with publisher names and links masked, as in the genre probe. |
+| `fakenews_tfidf.joblib`: word TF-IDF and logistic regression | Shortcut audit, "Try the detector" (as written) | Trained on text with publisher names and links masked, as in the genre probe. |
+| `fakenews_tfidf_destyled.joblib`: the same detector on de-styled text | "Try the detector" (spelling normalised) | Test scores must match level L1 of `part2_shortcut_audit.json` (97.9%). |
+| `detector_samples.json` | "Try the detector" sample list | Genuine BBC articles flagged as fake, and labelled benchmark test articles, 150–650 words. |
 
 `--setup-models` runs these steps, and skips any whose output already exists:
 
@@ -120,6 +122,8 @@ The Phase 2 scripts do not save their models. `phase2/scripts/16_export_models.p
 3. Run `16_export_models.py`.
 
 Without the models, the app still starts. Analyze and every results chart work, and the lens and the detector explain how to create the models.
+
+If you exported the models before December 2026, run `python web/dev.py --setup-models` again to add the de-styled detector and the samples. It takes about a minute, because the splits already exist. Until then, the detector box falls back to headlines and says so.
 
 Once `--setup-models` has built `phase2/data/publishers.tsv`, the lens's sample list starts with 18 articles from the Phase 2 test split (three per publisher, never trained on), and the prediction plate shows the true publisher next to the guess.
 

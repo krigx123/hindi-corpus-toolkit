@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { HBars, type HBarRow } from "../charts/HBars";
 import { NextStation } from "../components/ChapterStrip";
 import { ErrorNote, Figure, PageHead, Segmented, Skeleton } from "../components/ui";
-import { postJSON, type DetectResult, type Json, type Score } from "../lib/api";
+import { getJSON, postJSON, type DetectResult, type DetectorSample, type Json, type Score } from "../lib/api";
 import { int, pct, prob } from "../lib/format";
 import { useDebounced } from "../lib/useDebounced";
 import { MODEL_NAMES } from "../lib/models";
@@ -197,12 +197,27 @@ function BbcAlarms({ g }: { g: Json }) {
   );
 }
 
+const KIND_LABEL: Record<DetectorSample["kind"], string> = {
+  bbc_flagged: "Genuine BBC Hindi stories the detector flags as fake",
+  benchmark_fake: "Fact-check articles from the benchmark (labelled fake)",
+  benchmark_real: "News reports from the benchmark (labelled real)",
+};
+
 function TryDetector({ examples }: { examples: string[] }) {
-  const [text, setText] = useState(examples[0] ?? "");
+  const [samples, setSamples] = useState<DetectorSample[] | null>(null);
+  const [sampleId, setSampleId] = useState("");
+  const [text, setText] = useState("");
   const [res, setRes] = useState<DetectResult | null>(null);
   const [err, setErr] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const deb = useDebounced(text, 350);
+  // long sample articles (exported with the models); the results file's headlines are the fallback
+  useEffect(() => {
+    getJSON<DetectorSample[]>("/api/detector-samples").then((s) => {
+      setSamples(s);
+      if (s.length) { setSampleId(s[0].id); setText(s[0].text); } else setText(examples[0] ?? "");
+    }).catch(() => { setSamples([]); setText(examples[0] ?? ""); });
+  }, [examples]);
   useEffect(() => {
     if (!deb.trim()) { setRes(null); return; }
     const ac = new AbortController();
@@ -212,65 +227,98 @@ function TryDetector({ examples }: { examples: string[] }) {
       .finally(() => { if (!ac.signal.aborted) setBusy(false); });
     return () => ac.abort();
   }, [deb]);
-  const same = useMemo(() => res && res.raw.label === res.normalised.label, [res]);
+  const sample = samples?.find((s) => s.id === sampleId && s.text === text) ?? null;
+  const pick = (id: string) => { const s = samples?.find((x) => x.id === id); if (s) { setSampleId(id); setText(s.text); } };
+  const kinds = (["bbc_flagged", "benchmark_fake", "benchmark_real"] as const).filter((k) => samples?.some((s) => s.kind === k));
+  const flips = res ? res.raw.label !== res.normalised.label : false;
+  const shift = res ? res.normalised.p_fake - res.raw.p_fake : 0;
   return (
     <section className="section" aria-labelledby="try-h">
       <div className="section-head">
         <div>
           <h2 id="try-h">Try the detector</h2>
-          <p>The word TF-IDF detector, trained on the fake-news benchmark. The box starts with a real BBC Hindi headline from the results file: a story <em>about</em> a viral fake survey. It reads “viral”, “truth”, “what is”, and calls the story fake. Paste any Hindi text to test it.</p>
+          <p>Two word TF-IDF detectors trained on the fake-news benchmark, as in the audit above: one on the text as published, one on de-styled text (spelling normalised). The first sample is a genuine BBC Hindi story. Pick another or paste any Hindi news text.</p>
         </div>
       </div>
       <div className="grid-2">
         <div className="stack">
+          {samples && samples.length > 0 && (
+            <div className="field">
+              <label htmlFor="try-sample">Sample article</label>
+              <select id="try-sample" value={sample ? sampleId : ""} onChange={(e) => pick(e.target.value)}>
+                <option value="" disabled>Your own text</option>
+                {kinds.map((k) => (
+                  <optgroup key={k} label={KIND_LABEL[k]}>
+                    {samples.filter((s) => s.kind === k).map((s) => <option key={s.id} value={s.id}>{s.title.slice(0, 56)}{s.title.length > 56 ? "…" : ""} · {s.words} words</option>)}
+                  </optgroup>
+                ))}
+              </select>
+            </div>
+          )}
           <div className="field">
             <label htmlFor="try-text">Text for the detector</label>
-            <textarea id="try-text" lang="hi" rows={5} value={text} onChange={(e) => setText(e.target.value)} />
+            <textarea id="try-text" lang="hi" rows={14} value={text} onChange={(e) => setText(e.target.value)} />
           </div>
-          <div>
-            <p className="field-label" id="ex-label">Real BBC Hindi headlines that two detectors flagged as fake</p>
-            <div className="headline-chips" role="group" aria-labelledby="ex-label">
-              {examples.map((e) => (
-                <button key={e} type="button" className="chip" lang="hi" aria-pressed={text === e} onClick={() => setText(e)}>{e}</button>
-              ))}
+          {sample && (
+            <p className="small">
+              <strong>Actually {sample.label}:</strong> {sample.source}.{" "}
+              {sample.kind === "bbc_flagged" ? "Every BBC article in the study is real news." : "Label from the benchmark's test split, which the detectors never trained on."}
+            </p>
+          )}
+          {samples && samples.length === 0 && examples.length > 0 && (
+            <div>
+              <p className="field-label" id="ex-label">Real BBC Hindi headlines that two detectors flagged as fake</p>
+              <div className="headline-chips" role="group" aria-labelledby="ex-label">
+                {examples.map((e) => (
+                  <button key={e} type="button" className="chip" lang="hi" aria-pressed={text === e} onClick={() => setText(e)}>{e}</button>
+                ))}
+              </div>
+              <p className="xs muted" style={{ marginTop: "var(--s2)" }}>Headlines only: re-export the models (python web/dev.py --setup-models) to get full sample articles.</p>
             </div>
-            <p className="xs muted" style={{ marginTop: "var(--s2)" }}>In the study the detectors read the whole article; here they see only the headline, so some of these come out real.</p>
-          </div>
+          )}
         </div>
         <div className="stack" aria-live="polite" style={{ opacity: busy ? 0.7 : 1, transition: "opacity 150ms" }}>
           {err != null && <ErrorNote error={err} title="The detector is not available" />}
-          {!res && err == null && <div className="verdict-empty">{text.trim() ? "Reading…" : "Type or pick a headline to see the verdict."}</div>}
+          {!res && err == null && <div className="verdict-empty">{text.trim() ? "Reading…" : "Type or pick an article to see the verdict."}</div>}
           {res && res.n_words < 3 && (
             <div className="verdict-empty">Not enough Hindi to judge: {res.n_words === 0 ? "no Devanagari words found" : `only ${res.n_words} Devanagari word${res.n_words === 1 ? "" : "s"}`}. The detector was trained on Hindi news.</div>
           )}
           {res && res.n_words >= 3 && (
             <>
               <div className="verdict">
-                {(["raw", "normalised"] as const).map((k) => (
-                  <div className="v" key={k}>
-                    <div className="lbl">{k === "raw" ? "As written" : "After orthographic normalisation"}</div>
-                    <div className="big">{res[k].label === "fake" ? "Fake" : "Real"}</div>
-                    <div className="small">p(fake) = <strong className="num">{prob(res[k].p_fake)}</strong></div>
-                    <div className="pbar top" style={{ gridTemplateColumns: "1fr", marginTop: "var(--s2)" }}>
-                      <span className="track" aria-hidden="true"><span className="fill" style={{ width: `${res[k].p_fake * 100}%`, background: res[k].label === "fake" ? "var(--finding)" : "var(--context)" }} /></span>
+                {(["raw", "normalised"] as const).map((k) => {
+                  const wrong = sample != null && res[k].label !== sample.label;
+                  return (
+                    <div className="v" key={k}>
+                      <div className="lbl">{k === "raw" ? "As written" : "Spelling normalised"}</div>
+                      <div className="big">{res[k].label === "fake" ? "Fake" : "Real"}</div>
+                      <div className="small">p(fake) = <strong className="num">{prob(res[k].p_fake)}</strong>{sample && <> · {wrong ? "wrong" : "right"}</>}</div>
+                      <div className="pbar top" style={{ gridTemplateColumns: "1fr", marginTop: "var(--s2)" }}>
+                        <span className="track" aria-hidden="true"><span className="fill" style={{ width: `${res[k].p_fake * 100}%`, background: res[k].label === "fake" ? "var(--finding)" : "var(--context)" }} /></span>
+                      </div>
+                      <div className="xs muted" style={{ marginTop: "var(--s2)" }}>{k === "raw" ? "detector trained on text as published" : res.model_normalised ? "detector trained on normalised text" : "same detector, normalised input"}</div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
-              <p className="small">{same ? "Normalising the spelling does not change the verdict: here the detector reacts to the words, not the orthography." : "Normalising the spelling changes the verdict: the detector was reacting to orthography."}</p>
+              <p className="small">
+                Normalising changed {res.changed_words === 0 ? "no words" : `${int(res.changed_words)} of ${int(res.n_words)} words`}; p(fake) moved {shift >= 0 ? "up" : "down"} by {Math.abs(shift * 100).toFixed(1)} points.{" "}
+                {flips ? "The verdict flips: part of the decision was the newsroom's spelling." : res.raw.label === "fake" ? "The verdict stays fake: the detector reacts to the words of a fact-check (viral, claim, truth), not only the spelling." : "The verdict stays real."}
+              </p>
+              {res.model_note && <p className="xs muted">{res.model_note}</p>}
               <div>
-                <p className="field-label">Words pushing towards “fake”</p>
+                <p className="field-label">Words pushing towards “fake” (as written)</p>
                 {res.raw.towards_fake.length ? (
                   <ul className="term-list" style={{ marginTop: "var(--s2)" }}>{res.raw.towards_fake.map((t) => <li key={t.term} lang="hi">{t.term}<span className="w">+{t.weight.toFixed(2)}</span></li>)}</ul>
                 ) : <p className="small muted">None.</p>}
               </div>
               <div>
-                <p className="field-label">Words pushing towards “real”</p>
+                <p className="field-label">Words pushing towards “real” (as written)</p>
                 {res.raw.towards_real.length ? (
                   <ul className="term-list" style={{ marginTop: "var(--s2)" }}>{res.raw.towards_real.map((t) => <li key={t.term} lang="hi">{t.term}<span className="w">−{t.weight.toFixed(2)}</span></li>)}</ul>
                 ) : <p className="small muted">None.</p>}
               </div>
-              {res.model.test && <p className="xs muted">This exported model scores {pct(res.model.test.accuracy)} accuracy on the benchmark's own test split: high scores on the benchmark, wrong on this real story. See also the <Link to="/lens">Orthography lens</Link>.</p>}
+              {res.model.test && <p className="xs muted">On the benchmark's own test split these detectors score {pct(res.model.test.accuracy)}{res.model_normalised?.test ? <> and {pct(res.model_normalised.test.accuracy)}</> : null} accuracy. See also the <Link to="/lens">Orthography lens</Link>.</p>}
             </>
           )}
         </div>

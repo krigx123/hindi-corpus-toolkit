@@ -69,6 +69,14 @@ for (const width of [1440, 390]) {
       await page.goto("/audit");
       await expect(page.locator(".hbars").first()).toBeVisible();
       await expect(page.locator(".verdict").first()).toContainText(/Fake|Real/, { timeout: 15_000 });
+      // the first sample is a genuine BBC story: labelled real, flagged fake as written
+      const samples = page.locator("#try-sample option:not([disabled])");
+      if (await samples.count()) {
+        await expect(page.getByText(/Actually real/)).toBeVisible();
+        await expect(page.locator(".verdict .v").first()).toContainText("Fake");
+        await page.locator("#try-sample").selectOption({ index: (await samples.count()) });   // last: a real report
+        await expect(page.locator(".verdict .v").first()).toContainText(/Fake|Real/);
+      }
       await page.locator("#try-text").fill(TEST_WORDS);
       await expect(page.locator(".verdict").first()).toContainText(/Fake|Real/);
       expect(errors).toEqual([]);

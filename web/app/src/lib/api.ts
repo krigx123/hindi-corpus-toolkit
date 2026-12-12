@@ -44,9 +44,14 @@ export type LensResult = {
 };
 
 export type DetectOne = { label: "fake" | "real"; p_fake: number; towards_fake: { term: string; weight: number }[]; towards_real: { term: string; weight: number }[] };
+type DetectModel = { name: string; trained_on: string; test: Score | null };
 export type DetectResult = {
-  n_words: number; raw: DetectOne; normalised: DetectOne; normalised_text: string;
-  model: { name: string; trained_on: string; test: Score | null };
+  n_words: number; raw: DetectOne; normalised: DetectOne; normalised_text: string; changed_words: number;
+  model: DetectModel; model_normalised: DetectModel | null; model_note: string | null;
+};
+export type DetectorSample = {
+  id: string; kind: "bbc_flagged" | "benchmark_fake" | "benchmark_real"; title: string; text: string;
+  label: "fake" | "real"; source: string; words: number; section?: string; publisher?: string;
 };
 
 export type Sample = { id: string; title: string; description: string; presegmented: boolean };

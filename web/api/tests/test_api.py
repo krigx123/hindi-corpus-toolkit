@@ -234,12 +234,40 @@ def test_detect_test_words(client):
     assert d["raw"]["label"] in {"fake", "real"}
 
 
+def test_detect_uses_destyled_model_after_normalisation(client):
+    """The 'normalised' verdict comes from the detector trained on de-styled text (the paper's level L1),
+    so its probability differs from the raw detector's even when no word changes."""
+    models_or_skip("fakenews")
+    if main.STATE["fakenews_destyled"] is None:
+        pytest.skip("de-styled detector not exported")
+    d = client.post("/api/detect", json={"text": NEWS}).json()
+    assert d["model_normalised"] is not None and d["model_note"] is None
+    assert d["raw"]["p_fake"] != d["normalised"]["p_fake"]
+    assert d["model_normalised"]["test"]["accuracy"] > 0.9
+    nukta = client.post("/api/detect", json={"text": TEST_WORDS}).json()
+    assert nukta["changed_words"] == 4                      # फ़िल्म हिन्दी यहाँ पोस्‍ट change; क्षत्रिय does not
+
+
+def test_detector_samples_are_long_and_labelled(client):
+    models_or_skip("fakenews")
+    s = client.get("/api/detector-samples").json()
+    if not s:
+        pytest.skip("detector samples not exported")
+    assert {x["kind"] for x in s} >= {"bbc_flagged", "benchmark_fake", "benchmark_real"}
+    for x in s:
+        assert x["words"] >= 150 and x["label"] in {"fake", "real"} and x["text"].strip()
+        assert not any(k.startswith("p_fake") for k in x)       # the box computes verdicts live
+    bbc = next(x for x in s if x["kind"] == "bbc_flagged")
+    d = client.post("/api/detect", json={"text": bbc["text"]}).json()
+    assert bbc["label"] == "real" and d["raw"]["label"] == "fake"     # a genuine story the detector calls fake
+
+
 # ------------------------------------------------------------------------------------- models missing
 def test_missing_models_explain_how_to_create_them(client, tmp_path, monkeypatch):
-    saved = {k: main.STATE[k] for k in ("publisher", "fakenews", "model_error")}
+    saved = {k: main.STATE[k] for k in ("publisher", "fakenews", "fakenews_destyled", "detector_samples", "model_error")}
     monkeypatch.setattr(paths, "MODELS", str(tmp_path))
     try:
-        main.STATE.update(publisher=None, fakenews=None, model_error=None)
+        main.STATE.update(publisher=None, fakenews=None, fakenews_destyled=None, detector_samples=[], model_error=None)
         main._load_models()
         r = client.post("/api/detect", json={"text": TEST_WORDS})
         assert r.status_code == 503
